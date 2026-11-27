@@ -23,7 +23,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"algorithm.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config"},
+      {"absl::config", "absl::core_headers"},
       {},
       false,
       true
@@ -34,7 +34,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"algorithm_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::algorithm", "absl::config", "GTest::gmock_main"},
+      {"absl::algorithm", "absl::config", "absl::hardening", "GTest::gmock_main"},
       {},
       false,
       false
@@ -45,7 +45,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"container.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::algorithm", "absl::config", "absl::core_headers", "absl::meta"},
+      {"absl::algorithm", "absl::hardening", "absl::config", "absl::iterator_traits_internal", "absl::core_headers", "absl::meta"},
       {},
       false,
       true
@@ -56,7 +56,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"container_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::algorithm_container", "absl::config", "absl::core_headers", "absl::memory", "absl::random_random", "absl::span", "GTest::gmock_main"},
+      {"absl::algorithm_container", "absl::config", "absl::core_headers", "absl::memory", "absl::meta", "absl::random_random", "absl::span", "GTest::gmock_main"},
       {},
       false,
       false
@@ -74,11 +74,33 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/base",
+      "base_cpu_detect",
+      {"internal/cpu_detect.h"},
+      {"internal/cpu_detect.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::base", "absl::config"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/base",
       "errno_saver",
       {"internal/errno_saver.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
       {"absl::config"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/base",
+      "hardening",
+      {"internal/hardening.h"},
+      {"internal/hardening.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::core_headers"},
       {},
       false,
       false
@@ -251,8 +273,8 @@ inline std::vector<AbseilTarget> get_all_targets() {
     AbseilTarget{
       "absl/base",
       "throw_delegate",
-      {"internal/throw_delegate.h"},
-      {"internal/throw_delegate.cc"},
+      {"throw_delegate.h"},
+      {"throw_delegate.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
       {"absl::config", "absl::raw_logging_internal"},
       {},
@@ -332,6 +354,17 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"attributes_test.cc"},
       {"${ABSL_TEST_COPTS}"},
       {"absl::config", "absl::core_headers", "GTest::gtest_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/base",
+      "hardening_test",
+      {},
+      {"internal/hardening_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::config", "absl::core_headers", "absl::hardening", "GTest::gtest_main"},
       {},
       false,
       false
@@ -481,6 +514,17 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/base",
+      "cpu_detect_test",
+      {},
+      {"internal/cpu_detect_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::base_cpu_detect", "absl::config", "GTest::gtest_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/base",
       "low_level_alloc_test",
       {},
       {"internal/low_level_alloc_test.cc"},
@@ -617,7 +661,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"optimization_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::core_headers", "absl::optional", "GTest::gtest_main"},
+      {"absl::core_headers", "GTest::gtest_main"},
       {},
       false,
       false
@@ -716,7 +760,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/cleanup.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::core_headers", "absl::utility"},
+      {"absl::core_headers", "absl::hardening", "absl::utility"},
       {},
       false,
       true
@@ -727,7 +771,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"cleanup.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::cleanup_internal", "absl::config", "absl::core_headers"},
+      {"absl::cleanup_internal", "absl::config", "absl::core_headers", "absl::hardening"},
       {},
       false,
       true
@@ -749,7 +793,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"btree_map.h", "btree_set.h", "internal/btree.h", "internal/btree_container.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::common_policy_traits", "absl::compare", "absl::compressed_tuple", "absl::config", "absl::container_common", "absl::container_memory", "absl::cord", "absl::core_headers", "absl::layout", "absl::memory", "absl::raw_logging_internal", "absl::strings", "absl::throw_delegate", "absl::type_traits", "absl::weakly_mixed_integer"},
+      {"absl::common_policy_traits", "absl::compare", "absl::compressed_tuple", "absl::config", "absl::container_common", "absl::container_memory", "absl::cord", "absl::core_headers", "absl::hardening", "absl::layout", "absl::memory", "absl::raw_logging_internal", "absl::strings", "absl::throw_delegate", "absl::type_traits", "absl::weakly_mixed_integer"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -771,7 +815,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"btree_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::algorithm_container", "absl::btree", "absl::btree_test_common", "absl::compare", "absl::core_headers", "absl::flags", "absl::hash_testing", "absl::optional", "absl::random_random", "absl::raw_logging_internal", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "GTest::gmock_main"},
+      {"absl::algorithm_container", "absl::btree", "absl::btree_test_common", "absl::compare", "absl::core_headers", "absl::flags", "absl::hash_testing", "absl::random_random", "absl::raw_logging_internal", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -793,7 +837,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/compressed_tuple_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::any", "absl::compressed_tuple", "absl::memory", "absl::optional", "absl::test_instance_tracker", "absl::utility", "GTest::gmock_main"},
+      {"absl::compressed_tuple", "absl::memory", "absl::test_instance_tracker", "absl::utility", "GTest::gmock_main"},
       {},
       false,
       false
@@ -804,7 +848,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"fixed_array.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::compressed_tuple", "absl::algorithm", "absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::iterator_traits_internal", "absl::throw_delegate", "absl::memory", "absl::weakly_mixed_integer"},
+      {"absl::compressed_tuple", "absl::algorithm", "absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::hardening", "absl::iterator_traits_internal", "absl::throw_delegate", "absl::memory", "absl::weakly_mixed_integer"},
       {},
       false,
       true
@@ -815,7 +859,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"fixed_array_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::fixed_array", "absl::config", "absl::exception_testing", "absl::hash_testing", "absl::iterator_traits_test_helper_internal", "absl::memory", "absl::test_allocator", "GTest::gmock_main"},
+      {"absl::fixed_array", "absl::config", "absl::exception_testing", "absl::hardening", "absl::hash_testing", "absl::iterator_traits_test_helper_internal", "absl::memory", "absl::test_allocator", "GTest::gmock_main"},
       {},
       false,
       false
@@ -837,7 +881,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/inlined_vector.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base_internal", "absl::compressed_tuple", "absl::config", "absl::core_headers", "absl::memory", "absl::span", "absl::type_traits"},
+      {"absl::base_internal", "absl::compressed_tuple", "absl::config", "absl::core_headers", "absl::hardening", "absl::memory", "absl::span", "absl::type_traits"},
       {},
       false,
       true
@@ -848,7 +892,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"inlined_vector.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::algorithm", "absl::core_headers", "absl::inlined_vector_internal", "absl::throw_delegate", "absl::memory", "absl::type_traits", "absl::weakly_mixed_integer"},
+      {"absl::algorithm", "absl::core_headers", "absl::hardening", "absl::inlined_vector_internal", "absl::throw_delegate", "absl::memory", "absl::type_traits", "absl::weakly_mixed_integer"},
       {},
       false,
       true
@@ -870,7 +914,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"inlined_vector_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::check", "absl::config", "absl::core_headers", "absl::exception_testing", "absl::hash_testing", "absl::inlined_vector", "absl::memory", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "GTest::gmock_main"},
+      {"absl::check", "absl::config", "absl::core_headers", "absl::exception_testing", "absl::hardening", "absl::hash_testing", "absl::inlined_vector", "absl::memory", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "GTest::gmock_main"},
       {},
       false,
       false
@@ -925,7 +969,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"flat_hash_map_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::any", "absl::check", "absl::config", "absl::flat_hash_map", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::test_allocator", "absl::type_traits", "absl::unordered_map_constructor_test", "absl::unordered_map_lookup_test", "absl::unordered_map_members_test", "absl::unordered_map_modifiers_test", "GTest::gmock_main"},
+      {"absl::check", "absl::config", "absl::flat_hash_map", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::test_allocator", "absl::type_traits", "absl::unordered_map_constructor_test", "absl::unordered_map_lookup_test", "absl::unordered_map_members_test", "absl::unordered_map_modifiers_test", "GTest::gmock_main"},
       {},
       false,
       false
@@ -1255,7 +1299,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/raw_hash_set_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::base", "absl::check", "absl::config", "absl::container_memory", "absl::core_headers", "absl::flat_hash_map", "absl::flat_hash_set", "absl::function_ref", "absl::hash", "absl::hash_function_defaults", "absl::hash_policy_testing", "absl::hashtable_debug", "absl::hashtablez_sampler", "absl::int128", "absl::log", "absl::memory", "absl::node_hash_set", "absl::optional", "absl::prefetch", "absl::random_random", "absl::raw_hash_set", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "absl::type_traits", "GTest::gmock_main"},
+      {"absl::base", "absl::check", "absl::config", "absl::container_memory", "absl::core_headers", "absl::flat_hash_map", "absl::flat_hash_set", "absl::function_ref", "absl::hash", "absl::hash_function_defaults", "absl::hash_policy_testing", "absl::hashtable_debug", "absl::hashtablez_sampler", "absl::int128", "absl::log", "absl::memory", "absl::node_hash_set", "absl::prefetch", "absl::random_random", "absl::raw_hash_set", "absl::strings", "absl::test_allocator", "absl::test_instance_tracker", "absl::type_traits", "GTest::gmock_main"},
       {},
       false,
       false
@@ -1455,7 +1499,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"${ABSL_TEST_COPTS}"},
       {"absl::config", "absl::test_instance_tracker", "GTest::gmock"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
-      false,
+      true,
       false
     },
     AbseilTarget{
@@ -1475,7 +1519,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"linked_hash_set_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::linked_hash_set", "absl::config", "absl::heterogeneous_lookup_testing", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::string_view", "absl::test_instance_tracker", "absl::unordered_set_constructor_test", "absl::unordered_set_lookup_test", "absl::unordered_set_members_test", "absl::unordered_set_modifiers_test", "GTest::gmock_main"},
+      {"absl::linked_hash_set", "absl::config", "absl::heterogeneous_lookup_testing", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::string_view", "absl::test_allocator", "absl::test_instance_tracker", "absl::unordered_set_constructor_test", "absl::unordered_set_lookup_test", "absl::unordered_set_members_test", "absl::unordered_set_modifiers_test", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -1497,7 +1541,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"linked_hash_map_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::linked_hash_map", "absl::config", "absl::exception_testing", "absl::heterogeneous_lookup_testing", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::string_view", "absl::test_instance_tracker", "absl::unordered_set_constructor_test", "absl::unordered_set_lookup_test", "absl::unordered_set_members_test", "absl::unordered_set_modifiers_test", "GTest::gmock_main"},
+      {"absl::linked_hash_map", "absl::config", "absl::exception_testing", "absl::heterogeneous_lookup_testing", "absl::hash_generator_testing", "absl::hash_policy_testing", "absl::string_view", "absl::test_allocator", "absl::test_instance_tracker", "absl::unordered_set_constructor_test", "absl::unordered_set_lookup_test", "absl::unordered_set_members_test", "absl::unordered_set_modifiers_test", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -1508,7 +1552,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"chunked_queue.h", "internal/chunked_queue.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::iterator_traits_internal", "absl::layout"},
+      {"absl::config", "absl::core_headers", "absl::hardening", "absl::iterator_traits_internal", "absl::layout"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -1519,19 +1563,8 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"chunked_queue_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::chunked_queue", "absl::config", "absl::core_headers", "absl::strings", "absl::test_allocator", "GTest::gmock_main"},
+      {"absl::chunked_queue", "absl::config", "absl::core_headers", "absl::hardening", "absl::strings", "absl::test_allocator", "absl::throw_delegate", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
-      false,
-      false
-    },
-    AbseilTarget{
-      "absl/crc",
-      "crc_cpu_detect",
-      {"internal/cpu_detect.h"},
-      {"internal/cpu_detect.cc"},
-      {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::config", "absl::optional"},
-      {},
       false,
       false
     },
@@ -1541,7 +1574,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/crc.h", "internal/crc32_x86_arm_combined_simd.h"},
       {"internal/crc.cc", "internal/crc_internal.h", "internal/crc_x86_arm_combined.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::crc_cpu_detect", "absl::config", "absl::core_headers", "absl::endian", "absl::prefetch", "absl::raw_logging_internal", "absl::memory", "absl::bits"},
+      {"absl::base_cpu_detect", "absl::bits", "absl::config", "absl::core_headers", "absl::endian", "absl::memory", "absl::prefetch", "absl::raw_logging_internal"},
       {},
       false,
       false
@@ -1552,7 +1585,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"crc32c.h", "internal/crc32c.h", "internal/crc_memcpy.h"},
       {"crc32c.cc", "internal/crc32c_inline.h", "internal/crc_memcpy_fallback.cc", "internal/crc_memcpy_x86_arm_combined.cc", "internal/crc_non_temporal_memcpy.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::crc_cpu_detect", "absl::crc_internal", "absl::non_temporal_memcpy", "absl::config", "absl::core_headers", "absl::endian", "absl::prefetch", "absl::str_format", "absl::strings"},
+      {"absl::base_cpu_detect", "absl::crc_internal", "absl::non_temporal_memcpy", "absl::config", "absl::core_headers", "absl::endian", "absl::prefetch", "absl::str_format", "absl::strings"},
       {},
       false,
       false
@@ -1636,33 +1669,11 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/debugging",
-      "borrowed_fixup_buffer",
-      {"internal/borrowed_fixup_buffer.h"},
-      {"internal/borrowed_fixup_buffer.cc"},
-      {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::hash", "absl::malloc_internal"},
-      {"${ABSL_DEFAULT_LINKOPTS}"},
-      false,
-      true
-    },
-    AbseilTarget{
-      "absl/debugging",
-      "borrowed_fixup_buffer_test",
-      {},
-      {"internal/borrowed_fixup_buffer_test.cc"},
-      {"${ABSL_TEST_COPTS}"},
-      {"absl::borrowed_fixup_buffer", "absl::config", "GTest::gmock_main"},
-      {},
-      false,
-      false
-    },
-    AbseilTarget{
-      "absl/debugging",
       "stacktrace",
       {"stacktrace.h", "internal/stacktrace_aarch64-inl.inc", "internal/stacktrace_arm-inl.inc", "internal/stacktrace_config.h", "internal/stacktrace_emscripten-inl.inc", "internal/stacktrace_generic-inl.inc", "internal/stacktrace_powerpc-inl.inc", "internal/stacktrace_riscv-inl.inc", "internal/stacktrace_unimplemented-inl.inc", "internal/stacktrace_win32-inl.inc", "internal/stacktrace_x86-inl.inc"},
       {"stacktrace.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::borrowed_fixup_buffer", "absl::debugging_internal", "absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::malloc_internal", "absl::raw_logging_internal"},
+      {"absl::debugging_internal", "absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::malloc_internal", "absl::raw_logging_internal"},
       {"$<$<BOOL:${EXECINFO_LIBRARY}>:${EXECINFO_LIBRARY}>"},
       false,
       true
@@ -1695,7 +1706,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"symbolize_test.cc"},
       {"${ABSL_TEST_COPTS}", "$<$<BOOL:${MSVC}>:-Z7>"},
-      {"absl::base", "absl::check", "absl::config", "absl::core_headers", "absl::log", "absl::memory", "absl::stack_consumption", "absl::strings", "absl::symbolize", "GTest::gmock"},
+      {"absl::base", "absl::check", "absl::cleanup", "absl::config", "absl::core_headers", "absl::log", "absl::malloc_internal", "absl::memory", "absl::stack_consumption", "absl::strings", "absl::str_format", "absl::symbolize", "GTest::gmock"},
       {"$<$<BOOL:${MSVC}>:-DEBUG>"},
       false,
       false
@@ -1970,7 +1981,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"commandlineflag.h"},
       {"commandlineflag.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::fast_type_id", "absl::flags_commandlineflag_internal", "absl::optional", "absl::strings"},
+      {"absl::config", "absl::fast_type_id", "absl::flags_commandlineflag_internal", "absl::nullability", "absl::optional", "absl::strings"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2080,7 +2091,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"flag_test.cc", "flag_test_defs.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::core_headers", "absl::flags", "absl::flags_config", "absl::flags_internal", "absl::flags_marshalling", "absl::flags_parse", "absl::flags_reflection", "absl::int128", "absl::optional", "absl::raw_logging_internal", "absl::strings", "absl::time", "GTest::gtest_main"},
+      {"absl::core_headers", "absl::flags", "absl::flags_config", "absl::flags_internal", "absl::flags_marshalling", "absl::flags_parse", "absl::flags_reflection", "absl::int128", "absl::raw_logging_internal", "absl::strings", "absl::time", "GTest::gtest_main"},
       {},
       false,
       false
@@ -2188,9 +2199,31 @@ inline std::vector<AbseilTarget> get_all_targets() {
       "absl/functional",
       "any_invocable_test",
       {},
-      {"any_invocable_test.cc", "internal/any_invocable.h"},
+      {"any_invocable_test.h", "any_invocable_test_inst1.cc", "any_invocable_test_inst2.cc", "any_invocable_test_inst3.cc", "any_invocable_test_inst4.cc"},
       {"${ABSL_TEST_COPTS}"},
       {"absl::any_invocable", "absl::base", "absl::config", "absl::core_headers", "absl::type_traits", "absl::utility", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/functional",
+      "bind_back",
+      {"bind_back.h"},
+      {"internal/back_binder.h"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::compressed_tuple", "absl::config", "absl::utility"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/functional",
+      "bind_back_test",
+      {},
+      {"bind_back_test.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::bind_back", "absl::memory", "GTest::gmock_main"},
       {},
       false,
       false
@@ -2256,7 +2289,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"overload_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::config", "absl::overload", "absl::string_view", "absl::strings", "absl::variant", "GTest::gmock_main"},
+      {"absl::config", "absl::overload", "absl::string_view", "absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -2289,7 +2322,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"hash_test.cc", "internal/hash_test.h"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::bits", "absl::cord_test_helpers", "absl::flat_hash_map", "absl::flat_hash_set", "absl::hash", "absl::hash_testing", "absl::memory", "absl::meta", "absl::optional", "absl::spy_hash_state", "absl::string_view", "absl::variant", "GTest::gmock_main"},
+      {"absl::bits", "absl::cord_test_helpers", "absl::flat_hash_map", "absl::flat_hash_set", "absl::hash", "absl::hash_testing", "absl::memory", "absl::meta", "absl::spy_hash_state", "absl::string_view", "GTest::gmock_main"},
       {},
       false,
       false
@@ -2322,7 +2355,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/city.h"},
       {"internal/city.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::endian"},
+      {"absl::config", "absl::core_headers", "absl::bits", "absl::endian"},
       {},
       false,
       false
@@ -2465,7 +2498,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/log_message.h"},
       {"internal/log_message.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::config", "absl::core_headers", "absl::errno_saver", "absl::examine_stack", "absl::inlined_vector", "absl::log_internal_append_truncated", "absl::log_internal_format", "absl::log_internal_globals", "absl::log_internal_proto", "absl::log_internal_log_sink_set", "absl::log_internal_nullguard", "absl::log_internal_structured_proto", "absl::log_globals", "absl::log_entry", "absl::log_severity", "absl::log_sink", "absl::log_sink_registry", "absl::memory", "absl::nullability", "absl::raw_logging_internal", "absl::span", "absl::strerror", "absl::strings", "absl::strings_internal", "absl::time"},
+      {"absl::base", "absl::config", "absl::core_headers", "absl::errno_saver", "absl::examine_stack", "absl::inlined_vector", "absl::log_internal_append_truncated", "absl::log_internal_format", "absl::log_internal_globals", "absl::log_internal_proto", "absl::log_internal_log_sink_set", "absl::log_internal_nullguard", "absl::log_internal_structured_proto", "absl::log_globals", "absl::log_entry", "absl::log_severity", "absl::log_sink", "absl::log_sink_registry", "absl::memory", "absl::nullability", "absl::raw_logging_internal", "absl::source_location", "absl::span", "absl::strerror", "absl::strings", "absl::strings_internal", "absl::time"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2696,7 +2729,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"log_streamer.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::absl_log", "absl::log_severity", "absl::optional", "absl::strings", "absl::strings_internal", "absl::utility"},
+      {"absl::config", "absl::absl_log", "absl::log_severity", "absl::optional", "absl::source_location", "absl::strings", "absl::strings_internal", "absl::utility"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       true
@@ -2762,7 +2795,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/vlog_config.h"},
       {"internal/vlog_config.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::config", "absl::core_headers", "absl::log_internal_fnmatch", "absl::memory", "absl::no_destructor", "absl::nullability", "absl::strings", "absl::synchronization", "absl::optional"},
+      {"absl::base", "absl::config", "absl::core_headers", "absl::log_internal_fnmatch", "absl::memory", "absl::no_destructor", "absl::nullability", "absl::strings", "absl::synchronization"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2795,7 +2828,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"vlog_is_on_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::log", "absl::log_flags", "absl::log_globals", "absl::scoped_mock_log", "absl::vlog_is_on", "absl::log_severity", "absl::flags", "absl::optional", "GTest::gmock_main"},
+      {"absl::log", "absl::log_flags", "absl::log_globals", "absl::scoped_mock_log", "absl::vlog_is_on", "absl::log_severity", "absl::flags", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2905,7 +2938,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"log_format_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::check", "absl::config", "absl::log", "absl::log_internal_test_matchers", "absl::optional", "absl::scoped_mock_log", "absl::str_format", "absl::strings", "GTest::gmock_main"},
+      {"absl::check", "absl::config", "absl::log", "absl::log_internal_test_matchers", "absl::scoped_mock_log", "absl::source_location", "absl::str_format", "absl::strings", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2938,7 +2971,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"log_streamer_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::base", "absl::core_headers", "absl::log", "absl::log_internal_test_actions", "absl::log_internal_test_helpers", "absl::log_internal_test_matchers", "absl::log_streamer", "absl::log_severity", "absl::scoped_mock_log", "absl::strings", "GTest::gmock_main"},
+      {"absl::base", "absl::core_headers", "absl::log", "absl::log_internal_test_actions", "absl::log_internal_test_helpers", "absl::log_internal_test_matchers", "absl::log_streamer", "absl::log_severity", "absl::scoped_mock_log", "absl::source_location", "absl::strings", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -2949,7 +2982,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"log_modifier_methods_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::log", "absl::log_internal_test_actions", "absl::log_internal_test_helpers", "absl::log_internal_test_matchers", "absl::log_sink", "absl::scoped_mock_log", "absl::strings", "absl::time", "GTest::gmock_main"},
+      {"absl::log", "absl::log_internal_test_actions", "absl::log_internal_test_helpers", "absl::log_internal_test_matchers", "absl::log_sink", "absl::scoped_mock_log", "absl::source_location", "absl::strings", "absl::time", "GTest::gmock_main"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -3301,7 +3334,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"bit_gen_ref.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::random_internal_distribution_caller", "absl::random_internal_fast_uniform_bits", "absl::type_traits"},
+      {"absl::config", "absl::core_headers", "absl::random_internal_fast_uniform_bits", "absl::type_traits", "absl::random_mocking_access", "absl::random_internal_traits"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -3319,11 +3352,22 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/random",
+      "random_mocking_access",
+      {"mocking_access.h"},
+      {},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::fast_type_id", "absl::type_traits"},
+      {"${ABSL_DEFAULT_LINKOPTS}"},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/random",
       "random_internal_mock_helpers",
       {"internal/mock_helpers.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::fast_type_id", "absl::optional"},
+      {"absl::config", "absl::fast_type_id", "absl::optional", "absl::random_mocking_access"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -3345,7 +3389,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"mock_distributions.h", "mocking_bit_gen.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::fast_type_id", "absl::flat_hash_map", "absl::raw_logging_internal", "absl::random_internal_mock_helpers", "absl::random_random", "absl::type_traits", "absl::utility", "GTest::gmock", "GTest::gtest"},
+      {"absl::config", "absl::core_headers", "absl::fast_type_id", "absl::flat_hash_map", "absl::raw_logging_internal", "absl::random_internal_mock_helpers", "absl::random_mocking_access", "absl::random_random", "absl::type_traits", "absl::utility", "GTest::gmock", "GTest::gtest"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       true,
       true
@@ -3565,7 +3609,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/traits.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config"},
+      {"absl::config", "absl::type_traits", "absl::bits", "absl::int128"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -3576,7 +3620,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/distribution_caller.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::utility", "absl::fast_type_id", "absl::type_traits"},
+      {"absl::config", "absl::utility", "absl::fast_type_id", "absl::type_traits", "absl::random_mocking_access"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -3763,7 +3807,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/randen_detect.h", "internal/randen_hwaes.h"},
       {"internal/randen_detect.cc"},
       {"${ABSL_DEFAULT_COPTS}", "${ABSL_RANDOM_RANDEN_COPTS}"},
-      {"absl::random_internal_platform", "absl::random_internal_randen_hwaes_impl", "absl::config", "absl::optional"},
+      {"absl::random_internal_platform", "absl::random_internal_randen_hwaes_impl", "absl::config"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       false,
       false
@@ -4027,7 +4071,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"status.h"},
       {"internal/status_internal.h", "internal/status_internal.cc", "status.cc", "status_payload_printer.h", "status_payload_printer.cc"},
       {"${ABSL_DEFAULT_COPTS}", "DEFINES", "$<$<PLATFORM_ID:AIX>:_LINUX_SOURCE_COMPAT>"},
-      {"absl::atomic_hook", "absl::config", "absl::cord", "absl::core_headers", "absl::function_ref", "absl::inlined_vector", "absl::leak_check", "absl::memory", "absl::no_destructor", "absl::nullability", "absl::optional", "absl::raw_logging_internal", "absl::span", "absl::stacktrace", "absl::str_format", "absl::strerror", "absl::strings", "absl::symbolize"},
+      {"absl::atomic_hook", "absl::config", "absl::cord", "absl::core_headers", "absl::function_ref", "absl::inlined_vector", "absl::internal_optional_ref", "absl::leak_check", "absl::memory", "absl::no_destructor", "absl::nullability", "absl::optional", "absl::raw_logging_internal", "absl::source_location", "absl::span", "absl::stacktrace", "absl::str_format", "absl::strerror", "absl::strings", "absl::symbolize"},
       {},
       false,
       true
@@ -4038,7 +4082,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"status_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::status", "absl::str_format", "absl::strings", "GTest::gmock_main"},
+      {"absl::status", "absl::source_location", "absl::str_format", "absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4049,7 +4093,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"statusor.h"},
       {"statusor.cc", "internal/statusor_internal.h"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::config", "absl::core_headers", "absl::has_ostream_operator", "absl::nullability", "absl::raw_logging_internal", "absl::status", "absl::str_format", "absl::strings", "absl::type_traits", "absl::utility", "absl::variant"},
+      {"absl::base", "absl::config", "absl::core_headers", "absl::has_ostream_operator", "absl::nullability", "absl::raw_logging_internal", "absl::status", "absl::source_location", "absl::str_format", "absl::strings", "absl::type_traits", "absl::utility", "absl::variant"},
       {},
       false,
       true
@@ -4060,7 +4104,51 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"statusor_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::status", "absl::status_matchers", "absl::statusor", "absl::strings", "GTest::gmock_main"},
+      {"absl::status", "absl::status_matchers", "absl::statusor", "absl::source_location", "absl::strings", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/status",
+      "status_builder",
+      {"status_builder.h"},
+      {"status_builder.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::cord", "absl::core_headers", "absl::nullability", "absl::optional", "absl::source_location", "absl::span", "absl::status", "absl::strings", "absl::time"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/status",
+      "status_builder_test",
+      {},
+      {"status_builder_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::core_headers", "absl::flags", "GTest::gmock_main", "absl::log", "absl::log_entry", "absl::log_flags", "absl::log_internal_flags", "absl::log_severity", "absl::log_sink", "absl::scoped_mock_log", "absl::source_location", "absl::span", "absl::status", "absl::statusor", "absl::status_builder", "absl::status_matchers", "absl::strings", "absl::time"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/status",
+      "status_macros",
+      {"status_macros.h"},
+      {},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::core_headers", "absl::source_location", "absl::status", "absl::status_builder", "absl::statusor"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/status",
+      "status_macros_test",
+      {},
+      {"status_macros_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::core_headers", "absl::source_location", "absl::status", "absl::status_builder", "absl::status_macros", "absl::statusor", "absl::string_view", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4071,7 +4159,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"status_matchers.h"},
       {"internal/status_matchers.h", "internal/status_matchers.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::status", "absl::statusor", "absl::strings", "GTest::gmock", "GTest::gtest"},
+      {"absl::base", "absl::core_headers", "absl::status", "absl::statusor", "absl::strings", "GTest::gmock", "GTest::gtest"},
       {"${ABSL_DEFAULT_LINKOPTS}"},
       true,
       true
@@ -4113,9 +4201,9 @@ inline std::vector<AbseilTarget> get_all_targets() {
       "absl/strings",
       "strings",
       {"ascii.h", "charconv.h", "escaping.h", "has_absl_stringify.h", "internal/damerau_levenshtein_distance.h", "internal/string_constant.h", "match.h", "numbers.h", "str_cat.h", "str_join.h", "str_replace.h", "str_split.h", "strip.h", "substitute.h"},
-      {"ascii.cc", "charconv.cc", "escaping.cc", "internal/charconv_bigint.cc", "internal/charconv_bigint.h", "internal/charconv_parse.cc", "internal/charconv_parse.h", "internal/damerau_levenshtein_distance.cc", "internal/memutil.cc", "internal/memutil.h", "internal/stringify_sink.h", "internal/stringify_sink.cc", "internal/stl_type_traits.h", "internal/str_join_internal.h", "internal/str_split_internal.h", "match.cc", "numbers.cc", "str_cat.cc", "str_replace.cc", "str_split.cc", "substitute.cc"},
+      {"ascii.cc", "charconv.cc", "escaping.cc", "internal/charconv_bigint.cc", "internal/charconv_bigint.h", "internal/charconv_parse.cc", "internal/charconv_parse.h", "internal/damerau_levenshtein_distance.cc", "internal/memutil.cc", "internal/memutil.h", "internal/stringify_sink.h", "internal/stringify_sink.cc", "internal/str_join_internal.h", "internal/str_split_internal.h", "match.cc", "numbers.cc", "str_cat.cc", "str_replace.cc", "str_split.cc", "substitute.cc"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::string_view", "absl::strings_append_and_overwrite", "absl::strings_internal", "absl::strings_resize_and_overwrite", "absl::base", "absl::bits", "absl::charset", "absl::config", "absl::core_headers", "absl::endian", "absl::int128", "absl::iterator_traits_internal", "absl::memory", "absl::nullability", "absl::raw_logging_internal", "absl::throw_delegate", "absl::type_traits"},
+      {"absl::string_view", "absl::strings_append_and_overwrite", "absl::strings_internal", "absl::strings_resize_and_overwrite", "absl::base", "absl::bits", "absl::charset", "absl::config", "absl::core_headers", "absl::endian", "absl::hardening", "absl::int128", "absl::iterator_traits_internal", "absl::memory", "absl::nullability", "absl::raw_logging_internal", "absl::source_location", "absl::throw_delegate", "absl::type_traits"},
       {},
       false,
       true
@@ -4144,6 +4232,28 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/strings",
+      "stringify_stream",
+      {"internal/stringify_stream.h"},
+      {},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::string_view", "absl::config"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/strings",
+      "stringify_stream_test",
+      {},
+      {"internal/stringify_stream_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::string_view", "absl::stringify_stream", "absl::str_format", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/strings",
       "strings_internal",
       {"internal/escaping.cc", "internal/escaping.h", "internal/ostringstream.h", "internal/resize_uninitialized.h", "internal/utf8.h"},
       {"internal/ostringstream.cc", "internal/utf8.cc"},
@@ -4159,7 +4269,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"resize_and_overwrite.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::throw_delegate"},
+      {"absl::config", "absl::core_headers", "absl::dynamic_annotations", "absl::hardening", "absl::throw_delegate"},
       {},
       false,
       false
@@ -4181,7 +4291,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"internal/append_and_overwrite.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::strings_resize_and_overwrite", "absl::throw_delegate"},
+      {"absl::config", "absl::core_headers", "absl::hardening", "absl::strings_resize_and_overwrite", "absl::throw_delegate"},
       {},
       false,
       false
@@ -4214,7 +4324,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"escaping_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::strings", "absl::core_headers", "absl::fixed_array", "GTest::gmock_main", "absl::check"},
+      {"absl::charset", "absl::strings", "absl::str_format", "absl::core_headers", "absl::fixed_array", "GTest::gmock_main", "absl::check"},
       {},
       false,
       false
@@ -4225,7 +4335,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"has_absl_stringify_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::optional", "absl::strings", "GTest::gmock_main"},
+      {"absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4236,7 +4346,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"has_ostream_operator_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::has_ostream_operator", "absl::optional", "GTest::gmock_main"},
+      {"absl::has_ostream_operator", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4291,7 +4401,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/string_constant_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::strings", "absl::type_traits", "GTest::gmock_main"},
+      {"absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4335,7 +4445,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"str_split_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::strings", "absl::core_headers", "absl::dynamic_annotations", "absl::btree", "absl::flat_hash_map", "absl::node_hash_map", "GTest::gmock_main"},
+      {"absl::strings", "absl::core_headers", "absl::dynamic_annotations", "absl::btree", "absl::flat_hash_map", "absl::hash", "absl::node_hash_map", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4390,7 +4500,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/numbers_test_common.h", "numbers_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::config", "absl::core_headers", "absl::int128", "absl::log", "absl::pow10_helper", "absl::random_distributions", "absl::random_random", "absl::strings", "absl::strings_internal", "GTest::gmock_main"},
+      {"absl::cleanup", "absl::config", "absl::core_headers", "absl::int128", "absl::log", "absl::pow10_helper", "absl::random_distributions", "absl::random_random", "absl::strings", "absl::strings_internal", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4764,7 +4874,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"cord.h", "cord_buffer.h"},
       {"cord.cc", "cord_analysis.cc", "cord_analysis.h"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::base", "absl::config", "absl::cord_internal", "absl::cordz_functions", "absl::cordz_info", "absl::cordz_update_scope", "absl::cordz_update_tracker", "absl::core_headers", "absl::crc32c", "absl::crc_cord_state", "absl::endian", "absl::function_ref", "absl::inlined_vector", "absl::nullability", "absl::optional", "absl::raw_logging_internal", "absl::span", "absl::strings", "absl::strings_append_and_overwrite", "absl::strings_resize_and_overwrite", "absl::type_traits", "absl::weakly_mixed_integer"},
+      {"absl::base", "absl::config", "absl::cord_internal", "absl::cordz_functions", "absl::cordz_info", "absl::cordz_update_scope", "absl::cordz_update_tracker", "absl::core_headers", "absl::crc32c", "absl::crc_cord_state", "absl::endian", "absl::function_ref", "absl::hardening", "absl::inlined_vector", "absl::nullability", "absl::optional", "absl::raw_logging_internal", "absl::span", "absl::strings", "absl::strings_append_and_overwrite", "absl::strings_resize_and_overwrite", "absl::type_traits", "absl::weakly_mixed_integer"},
       {},
       false,
       true
@@ -4808,7 +4918,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"cord_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::base", "absl::check", "absl::config", "absl::cord", "absl::cord_test_helpers", "absl::cordz_test_helpers", "absl::core_headers", "absl::endian", "absl::fixed_array", "absl::function_ref", "absl::hash", "absl::hash_testing", "absl::no_destructor", "absl::log", "absl::optional", "absl::random_random", "absl::str_format", "absl::strings", "GTest::gmock_main"},
+      {"absl::base", "absl::check", "absl::config", "absl::cord", "absl::cord_test_helpers", "absl::cordz_test_helpers", "absl::core_headers", "absl::endian", "absl::fixed_array", "absl::function_ref", "absl::hardening", "absl::hash", "absl::hash_testing", "absl::no_destructor", "absl::log", "absl::random_random", "absl::str_format", "absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4896,7 +5006,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/generic_printer_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::base", "absl::config", "absl::flat_hash_map", "absl::generic_printer_internal", "absl::log", "absl::status", "absl::statusor", "absl::strings", "GTest::gmock_main"},
+      {"absl::base", "absl::cleanup", "absl::config", "absl::flat_hash_map", "absl::generic_printer_internal", "absl::status", "absl::statusor", "absl::str_format", "absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -4973,7 +5083,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"internal/graphcycles_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::check", "absl::core_headers", "absl::graphcycles_internal", "absl::log", "GTest::gmock_main"},
+      {"absl::check", "absl::core_headers", "absl::flat_hash_map", "absl::graphcycles_internal", "absl::log", "GTest::gmock_main"},
       {},
       false,
       false
@@ -5123,6 +5233,50 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/time",
+      "clock_interface",
+      {"clock_interface.h"},
+      {"clock_interface.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::time", "absl::config", "absl::core_headers", "absl::no_destructor", "absl::nullability", "absl::raw_logging_internal", "absl::synchronization"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/time",
+      "clock_interface_test",
+      {},
+      {"clock_interface_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::clock_interface", "absl::time", "absl::config", "absl::bind_front", "absl::synchronization", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/time",
+      "simulated_clock",
+      {"simulated_clock.h"},
+      {"simulated_clock.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::clock_interface", "absl::time", "absl::config", "absl::core_headers", "absl::nullability", "absl::synchronization"},
+      {},
+      true,
+      false
+    },
+    AbseilTarget{
+      "absl/time",
+      "simulated_clock_test",
+      {},
+      {"simulated_clock_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::clock_interface", "absl::simulated_clock", "absl::time", "absl::config", "absl::bind_front", "absl::random_random", "absl::raw_logging_internal", "absl::synchronization", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/time",
       "flag_test",
       {},
       {"flag_test.cc"},
@@ -5145,11 +5299,33 @@ inline std::vector<AbseilTarget> get_all_targets() {
     },
     AbseilTarget{
       "absl/types",
+      "any_span",
+      {"any_span.h"},
+      {"internal/any_span.h"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::core_headers", "absl::hardening", "absl::nullability", "absl::raw_logging_internal", "absl::throw_delegate", "absl::type_traits"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/types",
+      "any_span_test",
+      {},
+      {"any_span_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::config", "absl::core_headers", "absl::exception_testing", "absl::hardening", "absl::hash_testing", "absl::raw_logging_internal", "absl::span", "absl::strings", "absl::type_traits", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/types",
       "span",
       {"span.h"},
       {"internal/span.h"},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::algorithm", "absl::config", "absl::core_headers", "absl::nullability", "absl::throw_delegate", "absl::type_traits", "absl::weakly_mixed_integer"},
+      {"absl::algorithm", "absl::config", "absl::core_headers", "absl::hardening", "absl::nullability", "absl::throw_delegate", "absl::type_traits", "absl::weakly_mixed_integer"},
       {},
       false,
       true
@@ -5160,7 +5336,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {},
       {"span_test.cc"},
       {"${ABSL_TEST_COPTS}"},
-      {"absl::span", "absl::base", "absl::config", "absl::core_headers", "absl::exception_testing", "absl::fixed_array", "absl::hash", "absl::inlined_vector", "absl::hash_testing", "absl::strings", "absl::type_traits", "GTest::gmock_main"},
+      {"absl::span", "absl::base", "absl::config", "absl::core_headers", "absl::exception_testing", "absl::fixed_array", "absl::hardening", "absl::hash", "absl::inlined_vector", "absl::hash_testing", "absl::strings", "absl::type_traits", "GTest::gmock_main"},
       {},
       false,
       false
@@ -5182,7 +5358,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"optional.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::utility"},
+      {"absl::config", "absl::core_headers", "absl::utility"},
       {},
       false,
       true
@@ -5193,7 +5369,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"variant.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::utility"},
+      {"absl::config", "absl::core_headers", "absl::utility"},
       {},
       false,
       true
@@ -5205,6 +5381,28 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"variant_test.cc"},
       {"${ABSL_TEST_COPTS}"},
       {"absl::variant", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/types",
+      "source_location",
+      {"source_location.h"},
+      {"source_location.cc"},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::core_headers", "absl::nullability"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/types",
+      "source_location_test",
+      {},
+      {"source_location_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::config", "absl::source_location", "GTest::gmock_main"},
       {},
       false,
       false
@@ -5227,6 +5425,28 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"compare_test.cc"},
       {"${ABSL_TEST_COPTS}"},
       {"absl::base", "absl::compare", "GTest::gmock_main"},
+      {},
+      false,
+      false
+    },
+    AbseilTarget{
+      "absl/types",
+      "internal_optional_ref",
+      {"optional_ref.h"},
+      {},
+      {"${ABSL_DEFAULT_COPTS}"},
+      {"absl::config", "absl::core_headers", "absl::hardening"},
+      {},
+      false,
+      true
+    },
+    AbseilTarget{
+      "absl/types",
+      "optional_ref_test",
+      {},
+      {"optional_ref_test.cc"},
+      {"${ABSL_TEST_COPTS}"},
+      {"absl::base", "absl::config", "absl::internal_optional_ref", "absl::strings", "GTest::gmock_main"},
       {},
       false,
       false
@@ -5270,7 +5490,7 @@ inline std::vector<AbseilTarget> get_all_targets() {
       {"utility.h"},
       {},
       {"${ABSL_DEFAULT_COPTS}"},
-      {"absl::config", "absl::type_traits"},
+      {"absl::config", "absl::core_headers", "absl::type_traits"},
       {},
       false,
       true

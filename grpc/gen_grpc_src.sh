@@ -21,11 +21,13 @@ pushd "$GRPC_PATH"
 CONFIGS="--define=grpc_no_ares=true"
 TEMP=/tmp/grpc_android_bp
 mkdir -p $TEMP
+BAZEL=${BAZEL:-/home/vrqq/Downloads/bazel}
+BAZEL_OUTPUT_USER_ROOT=${BAZEL_OUTPUT_USER_ROOT:-/tmp/grpc_bazel_cache}
 
 # Query the list of source files with Bazel
 # We must use the system version of Bazel, not the Android version
-bazel cquery $CONFIGS 'kind("source file", deps("//:grpc++_unsecure"))' > $TEMP/grpc_unsecure_deps.txt
-bazel cquery $CONFIGS 'kind("source file", deps("//:grpc++"))' > $TEMP/grpc_secure_deps.txt
+$BAZEL --output_user_root=$BAZEL_OUTPUT_USER_ROOT cquery $CONFIGS 'kind("source file", deps("//:grpc++_unsecure"))' > $TEMP/grpc_unsecure_deps.txt
+$BAZEL --output_user_root=$BAZEL_OUTPUT_USER_ROOT cquery $CONFIGS 'kind("source file", deps("//:grpc++"))' > $TEMP/grpc_secure_deps.txt
 
 # Remove irrelevant content from the list and clean it up
 sed -i -e '\@\.h @d; \@\.proto @d; \@\.upb\.c@d; \@\.upbdefs\.c@d; \@\.inc @d; \@third_party@d; \@wrap_memcpy\.cc@d; \@ndk_binder\.cc@d; /^@/d; s@ \(.*\)@@; s@:@/@; s@/\+@/@g; s@^/@@; s@^.*$@"\0",@' $TEMP/grpc_unsecure_deps.txt $TEMP/grpc_secure_deps.txt

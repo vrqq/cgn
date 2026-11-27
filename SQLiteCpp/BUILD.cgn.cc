@@ -19,7 +19,7 @@ cxx_static("SQLiteCpp", x) {
         // "SQLITE_ENABLE_COLUMN_METADATA", 
         // "SQLITE_HAS_CODEC"
     };
-    x.include_dirs = x.pub.include_dirs = {"repo/include"};
+    x.include_dirs = x.pub.include_dirs = {"repo/include", "extra_error_category"};
     x.add_dep("@third_party//sqlite3", cxx::private_dep);
 }
 

@@ -5,13 +5,17 @@
 #include "common.cgn.h"
 #include <cgn>
 
+// CGN target registration uses __LINE__ for symbol names. Keep included-rule
+// line numbers outside BUILD.cgn.cc's range to avoid registration collisions.
+#line 10000 "grpc/third_party.cgn.h"
+
 
 cxx_sources("libgrpc_third_party_upb_headers", x) {
     x.pub.include_dirs = {repo_dir + "/third_party/upb"};
 }
 
 // https://cs.android.com/android/platform/superproject/main/+/main:external/grpc-grpc/third_party/upb/Android.bp
-cxx_static("libgrpc_third_party_upb", x) {
+cxx_sources("libgrpc_third_party_upb", x) {
     x.cflags = {"-Wno-unused-parameter"};
     x.pub.include_dirs = {repo_dir + "/third_party/upb"};
     x.include_dirs = {repo_dir + "/third_party/upb"};
@@ -73,22 +77,15 @@ cxx_static("libgrpc_third_party_upb", x) {
     x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
 }
 
-cxx_static("libgrpc_third_party_utf8_range", x) {
-    x.pub.include_dirs = {repo_dir + "/third_party/utf8_range"};
-    x.include_dirs = {repo_dir + "/third_party/utf8_range"};
-    x.srcs = add_prefix(repo_dir + "/third_party/utf8_range/", {
-        "naive.c",
-        "range2-neon.c",
-        "range2-sse.c",
-        "utf8_range.c"
-    });
+cxx_sources("libgrpc_third_party_utf8_range", x) {
+    x.add_dep("@third_party//protobuf:utf8_range", cxx::inherit);
 }
 
-cxx_static("libgrpc_third_party_xxhash", x) {
+cxx_sources("libgrpc_third_party_xxhash", x) {
     x.pub.include_dirs = {repo_dir + "/third_party/xxhash"};
 }
 
-cxx_static("libgrpc_third_party_libaddress_sorting", x) {
+cxx_sources("libgrpc_third_party_libaddress_sorting", x) {
     x.pub.include_dirs = {
         repo_dir + "/third_party/address_sorting/include"
     };

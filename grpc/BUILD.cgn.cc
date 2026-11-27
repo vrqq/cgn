@@ -4,70 +4,169 @@
 #include "@third_party/protobuf/proto.cgn.h"
 #include <cgn>
 
-// v1.65.2
+// 1.85.4
 git("grpc.git", x) {
     x.repo = "https://github.com/grpc/grpc.git";
-    x.commit_id = "0bbbfd3c1593778d1429b55ef389e4cd78edb4f2";
+    x.commit_id = "ee6c934222c4ad96bbec18845c4d8e8762983189";
     x.dest_dir = repo_dir;
 }
 
-// common source code
-// ------------------
-cxx_sources("grpc_impl_buildarg", x) {
-    x.pub.cflags = {
-        "-Wno-implicit-fallthrough",
-        "-Wno-missing-field-initializers",
-        "-Wno-unused-parameter"
+// Build RE2 as sources inside the final gRPC binary. The standalone RE2
+// target exposes its private static Abseil objects, which cannot be mixed with
+// the shared Abseil variant without duplicate symbols.
+cxx_sources("grpc_re2_sources", x) {
+    const std::string root = api.get_filepath("@third_party//re2/repo/");
+    x.include_dirs = x.pub.include_dirs = {
+        cgn::make_path_base_working(root)
     };
+    for (const auto &source : std::vector<std::string>{
+        "re2/bitmap256.cc", "re2/bitstate.cc", "re2/compile.cc",
+        "re2/dfa.cc", "re2/filtered_re2.cc", "re2/mimics_pcre.cc",
+        "re2/nfa.cc", "re2/onepass.cc", "re2/parse.cc",
+        "re2/perl_groups.cc", "re2/prefilter.cc", "re2/prefilter_tree.cc",
+        "re2/prog.cc", "re2/re2.cc", "re2/regexp.cc", "re2/set.cc",
+        "re2/simplify.cc", "re2/tostring.cc", "re2/unicode_casefold.cc",
+        "re2/unicode_groups.cc", "util/rune.cc", "util/strutil.cc"
+    }) {
+        x.srcs += {cgn::make_path_base_working(root + source)};
+    }
+    if (x.cfg["optimization"] == "release")
+        x.defines = {"NDEBUG"};
+    if (x.cfg["cxx_toolchain"] != "msvc")
+        x.cflags = {"-pthread", "-Wall", "-Wextra",
+                    "-Wno-unused-parameter", "-Wno-missing-field-initializers"};
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_headers", cxx::inherit);
+}
+
+// Common compile settings and external dependencies. Abseil and Protobuf are
+// linked by the final static/shared wrappers so each variant stays consistent.
+cxx_sources("grpc_build_settings", x) {
+    if (x.cfg["cxx_toolchain"] != "msvc") {
+        x.pub.cflags = {
+            "-Wno-implicit-fallthrough",
+            "-Wno-missing-field-initializers",
+            "-Wno-unused-parameter"
+        };
+    }
     x.pub.include_dirs = {repo_dir + "/include", repo_dir};
     x.add_dep(":libgrpc_third_party_xxhash", cxx::inherit);
-    x.add_dep("@third_party//abseil-cpp", cxx::inherit);
-    x.add_dep("@third_party//re2",    cxx::inherit);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_headers", cxx::inherit);
+    x.add_dep("@third_party//protobuf:protobuf_headers", cxx::inherit);
+    x.add_dep(":grpc_re2_sources", cxx::inherit);
     x.add_dep("@third_party//c-ares", cxx::inherit);
-    x.add_dep("@third_party//zlib",   cxx::inherit);
-    x.add_dep("@third_party//protobuf:libprotobuf", cxx::inherit);
+    x.add_dep("@third_party//zlib", cxx::inherit);
 }
 
-cxx_static("libgrpc++_common", x) {
+cxx_sources("grpc_common_sources", x) {
     x.srcs = add_prefix(repo_dir + "/", GRPC_COMMON_SRCS);
-    x.add_dep(":grpc_impl_buildarg",      cxx::private_dep);
-    x.add_dep(":libgrpc_upb_protos",      cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_upb", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_libaddress_sorting", cxx::private_dep);
+    x.add_dep(":grpc_build_settings", cxx::inherit);
+    x.add_dep(":libgrpc_upb_protos", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_upb", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_utf8_range", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_libaddress_sorting", cxx::inherit);
 }
 
-// protoc grpc plugin
-// ------------------
+cxx_sources("grpc_common_shared_sources", x) {
+    x.defines = {
+        "GPR_DLL_EXPORTS", "GRPC_DLL_EXPORTS", "GRPCXX_DLL_EXPORTS",
+        "PROTOBUF_USE_DLLS", "ABSL_CONSUME_DLL"
+    };
+    x.srcs = add_prefix(repo_dir + "/", GRPC_COMMON_SRCS);
+    x.add_dep(":grpc_build_settings", cxx::inherit);
+    x.add_dep(":libgrpc_upb_protos", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_upb", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_utf8_range", cxx::inherit);
+    x.add_dep(":libgrpc_third_party_libaddress_sorting", cxx::inherit);
+}
+
+cxx_sources("grpc_secure_sources", x) {
+    x.srcs = add_prefix(repo_dir + "/", GRPC_SECURE_SRCS);
+    x.add_dep(":grpc_common_sources", cxx::inherit);
+}
+
+cxx_sources("grpc_secure_shared_sources", x) {
+    x.defines = {
+        "GPR_DLL_EXPORTS", "GRPC_DLL_EXPORTS", "GRPCXX_DLL_EXPORTS",
+        "PROTOBUF_USE_DLLS", "ABSL_CONSUME_DLL"
+    };
+    x.srcs = add_prefix(repo_dir + "/", GRPC_SECURE_SRCS);
+    x.add_dep(":grpc_common_shared_sources", cxx::inherit);
+}
+
+cxx_sources("grpc_unsecure_sources", x) {
+    x.srcs = add_prefix(repo_dir + "/", GRPC_UNSECURE_SRCS);
+    x.add_dep(":grpc_common_sources", cxx::inherit);
+}
+
+cxx_sources("grpc_unsecure_shared_sources", x) {
+    x.defines = {
+        "GPR_DLL_EXPORTS", "GRPC_DLL_EXPORTS", "GRPCXX_DLL_EXPORTS",
+        "PROTOBUF_USE_DLLS", "ABSL_CONSUME_DLL"
+    };
+    x.srcs = add_prefix(repo_dir + "/", GRPC_UNSECURE_SRCS);
+    x.add_dep(":grpc_common_shared_sources", cxx::inherit);
+}
+
+
+cxx_static("libgrpc++", x) {
+    x.perferred_binary_name =
+        x.cfg["os"] == "win" ? "grpc++.lib" : "libgrpc++.a";
+    x.add_dep(":grpc_secure_sources", cxx::inherit);
+    x.add_dep("@third_party//protobuf:libprotobuf", cxx::private_dep);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::private_dep);
+}
+
+cxx_shared("libgrpc++_shared", x) {
+    x.perferred_binary_name =
+        x.cfg["os"] == "win" ? "grpc++.dll" : "libgrpc++.so";
+    x.defines = {"GPR_DLL_EXPORTS", "GRPC_DLL_EXPORTS", "GRPCXX_DLL_EXPORTS"};
+    x.pub.defines = {"GPR_DLL_IMPORTS", "GRPC_DLL_IMPORTS", "GRPCXX_DLL_IMPORTS"};
+    x.add_dep(":grpc_secure_shared_sources", cxx::inherit);
+    x.add_dep("@third_party//protobuf:libprotobuf_shared", cxx::private_dep);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_shared", cxx::private_dep);
+}
+
+cxx_static("libgrpc++_unsecure", x) {
+    x.perferred_binary_name = x.cfg["os"] == "win"
+        ? "grpc++_unsecure.lib" : "libgrpc++_unsecure.a";
+    x.add_dep(":grpc_unsecure_sources", cxx::inherit);
+    x.add_dep("@third_party//protobuf:libprotobuf", cxx::private_dep);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::private_dep);
+}
+
+cxx_shared("libgrpc++_unsecure_shared", x) {
+    x.perferred_binary_name = x.cfg["os"] == "win"
+        ? "grpc++_unsecure.dll" : "libgrpc++_unsecure.so";
+    x.defines = {"GPR_DLL_EXPORTS", "GRPC_DLL_EXPORTS", "GRPCXX_DLL_EXPORTS"};
+    x.pub.defines = {"GPR_DLL_IMPORTS", "GRPC_DLL_IMPORTS", "GRPCXX_DLL_IMPORTS"};
+    x.add_dep(":grpc_unsecure_shared_sources", cxx::inherit);
+    x.add_dep("@third_party//protobuf:libprotobuf_shared", cxx::private_dep);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_shared", cxx::private_dep);
+}
+
+// protoc gRPC plugins
 cxx_sources("libgrpc_plugin_support", x) {
     x.srcs = add_prefix(repo_dir + "/", {
         "src/compiler/cpp_generator.cc",
         "src/compiler/proto_parser_helper.cc",
         "src/compiler/python_generator.cc"
     });
-    x.add_dep(":grpc_impl_buildarg", cxx::inherit);
+    x.add_dep(":grpc_build_settings", cxx::inherit);
     x.add_dep("@third_party//protobuf:libprotoc", cxx::inherit);
 }
+
 cxx_executable("protoc-gen-grpc-cpp-plugin", x) {
     x.pub.include_dirs = {repo_dir + "/include"};
     x.srcs = add_prefix(repo_dir + "/", {"src/compiler/cpp_plugin.cc"});
     x.add_dep(":libgrpc_plugin_support", cxx::private_dep);
 }
+
 cxx_executable("protoc-gen-grpc-python-plugin", x) {
     x.srcs = add_prefix(repo_dir + "/", {"src/compiler/python_plugin.cc"});
     x.add_dep(":libgrpc_plugin_support", cxx::private_dep);
 }
 
-// libgrpc++ reflection
-// --------------------
-// argfile:
-//   @third_party/grpc/repo/src/proto/grpc/reflection/v1/reflection.proto
-//   @third_party/grpc/repo/src/proto/grpc/reflection/v1alpha/reflection.proto
-//   -I@third_party/grpc/repo
-//   -I@third_party/protobuf/repo/src
-//   --cpp_out=cgn-out/obj/@third_party_/grpc_/reflection_proto_FFFFBB1A/langsrc/
-//   --plugin=protoc-gen-grpc=cgn-out/obj/@third_party_/grpc_/protoc-gen-grpc-cpp-plugin_FFFFBB1A/protoc-gen-grpc-cpp-plugin
-//   --grpc_out=cgn-out/obj/@third_party_/grpc_/reflection_proto_FFFFBB1A/langsrc/
+// gRPC C++ reflection
 protobuf("reflection_proto", x) {
     x.include_dirs = {repo_dir};
     x.lang = x.Cxx;
@@ -77,42 +176,19 @@ protobuf("reflection_proto", x) {
     });
     x.grpc_plugin_label = ":protoc-gen-grpc-cpp-plugin";
 }
+
 cxx_static("libgrpc++_reflection", x) {
     x.srcs = add_prefix(repo_dir + "/", {
         "src/cpp/ext/proto_server_reflection.cc",
         "src/cpp/ext/proto_server_reflection_plugin.cc"
     });
     x.add_dep(":reflection_proto", cxx::inherit);
-    x.add_dep(":grpc_impl_buildarg", cxx::private_dep);
-    x.add_dep(":libgrpc++_common", cxx::private_dep);
+    x.add_dep(":libgrpc++", cxx::inherit);
 }
 
-// gRPC C++ library target with no encryption or authentication
-// ------------------------------------------------------------
-cxx_static("libgrpc++_unsecure", x) {
-    x.pub.include_dirs = {repo_dir + "/include"};
-    x.srcs = add_prefix(repo_dir + "/", GRPC_UNSECURE_SRCS);
-    x.add_dep(":grpc_impl_buildarg", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_upb", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
-    x.add_dep(":libgrpc_upb_protos", cxx::private_dep);
-    x.add_dep(":libgrpc++_common", cxx::private_dep);
-}
-
-// Secured gRPC C++ library target
-cxx_static("libgrpc++", x) {
-    x.pub.include_dirs = {repo_dir + "/include"};
-    x.srcs = add_prefix(repo_dir + "/", GRPC_SECURE_SRCS);
-    x.add_dep(":grpc_impl_buildarg", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_upb", cxx::private_dep);
-    x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
-    x.add_dep(":libgrpc_upb_protos", cxx::private_dep);
-    x.add_dep(":libgrpc++_common", cxx::private_dep);
-}
-
-// third_party plugin
-cxx_static("libgrpc_upb_protos", x) {
-    x.include_dirs = x.pub.include_dirs = add_prefix(repo_dir + "/",{
+// Generated upb descriptors used by the core implementation.
+cxx_sources("libgrpc_upb_protos", x) {
+    x.include_dirs = x.pub.include_dirs = add_prefix(repo_dir + "/", {
         "src/core/ext/upb-gen",
         "src/core/ext/upbdefs-gen"
     });
@@ -120,11 +196,12 @@ cxx_static("libgrpc_upb_protos", x) {
         "src/core/ext/upb-gen/**.c",
         "src/core/ext/upbdefs-gen/**.c"
     });
-    x.add_dep(":libgrpc_third_party_upb_headers", cxx::private_dep);
+    x.add_dep(":libgrpc_third_party_upb_headers", cxx::inherit);
 }
 
+alias("grpc_static", x) { x.actual_label = ":libgrpc++"; }
+alias("grpc_shared", x) { x.actual_label = ":libgrpc++_shared"; }
 
-// target entry
 alias("grpc", x) {
     x.actual_label = ":libgrpc++";
 }

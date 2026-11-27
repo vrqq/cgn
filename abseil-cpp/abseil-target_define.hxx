@@ -36,6 +36,7 @@ static int _target_init = []() {
 
     // cxx_sources(in.name)
     std::vector<std::string> target_all;
+    std::vector<std::string> target_all_shared;
     for (const auto &in : get_all_targets()) {
         if (in.testonly == true || 
            (in.name.size() > 5 && in.name.substr(in.name.size()-5) == "_test"))
@@ -61,12 +62,49 @@ static int _target_init = []() {
         factories.push_back(
             api.bind_target_factory<cxx::CxxSourcesInterpreter>(in.name, factory)
         );
+
+        const std::string shared_name = in.name + "__shared_src";
+        if (in.public_)
+            target_all_shared.push_back(":" + shared_name);
+        auto shared_factory = [in, expand](cxx::CxxSourcesContext &x) {
+            x.defines = {"ABSL_BUILD_DLL"};
+            for (auto it : in.srcs + in.hdrs) {
+                std::string str = expand(x.cfg, it);
+                std::string ext = api.lowercase_extension_of_path(str);
+                if (str.size() && (ext == ".cc" || ext == ".c"))
+                    x.srcs += {cgn::make_path_base_script(
+                        "repo/" + in.basedir + "/" + str)};
+            }
+            if (x.srcs.size())
+                x.include_dirs = {"repo"};
+            for (auto it : in.deps) {
+                if (it.size() > 6 && it.substr(0, 6) == "absl::")
+                    x.add_dep(":" + it.substr(6) + "__shared_src",
+                              cxx::private_dep);
+            }
+            if (in.public_)
+                x.pub.include_dirs = {"repo"};
+        };
+        factories.push_back(api.bind_target_factory<cxx::CxxSourcesInterpreter>(
+            shared_name, shared_factory));
     }
 
-    //group(":all")
-    factories.push_back(api.bind_target_factory<GroupInterpreter>("all", 
-        [target_all](GroupInterpreter::context_type &x) {
-            x.add_deps(target_all);
+    // Collect every public component into one reusable source target. The
+    // binary wrappers in BUILD.cgn.cc decide whether to produce a static or
+    // shared library from the same source graph.
+    factories.push_back(api.bind_target_factory<cxx::CxxSourcesInterpreter>(
+        "abseil-cpp_sources", [target_all](cxx::CxxSourcesContext &x) {
+            x.pub.include_dirs = {"repo"};
+            for (const auto &target : target_all)
+                x.add_dep(target, cxx::inherit);
+        }
+    ));
+    factories.push_back(api.bind_target_factory<cxx::CxxSourcesInterpreter>(
+        "abseil-cpp_shared_sources",
+        [target_all_shared](cxx::CxxSourcesContext &x) {
+            x.pub.include_dirs = {"repo"};
+            for (const auto &target : target_all_shared)
+                x.add_dep(target, cxx::inherit);
         }
     ));
     return 0;

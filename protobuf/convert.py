@@ -29,7 +29,7 @@ def convert_cmake_to_cpp(cmake_file_path, cpp_output_path):
         elif capturing:
             if stripped == ")":
                 capturing = False
-            else:
+            elif stripped:
                 collected_lines.append(stripped)
 
         if not capturing and var_name and collected_lines:
