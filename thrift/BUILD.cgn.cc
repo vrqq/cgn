@@ -153,7 +153,8 @@ cxx_static("thrift", x) {
     }
     x.defines = {"THRIFT_STATIC_DEFINE"};
     x.include_dirs = {
-        "boost_shim", "repo/lib/cpp/src", "configured_include_rhel"
+        "boost_shim", "repo/lib/cpp/src",
+        x.cfg["os"] == "mac" ? "configured_include_mac" : "configured_include_rhel"
     };
 }
 
@@ -165,7 +166,8 @@ cxx_static("thriftz", x) {
     };
     x.srcs = add_prefix("repo/lib/cpp/", thriftcppz_SOURCES);
     x.include_dirs = {
-        "boost_shim", "repo/lib/cpp/src", "configured_include_rhel"
+        "boost_shim", "repo/lib/cpp/src",
+        x.cfg["os"] == "mac" ? "configured_include_mac" : "configured_include_rhel"
     };
     x.add_dep("@third_party//zlib", cxx::private_dep);
 }

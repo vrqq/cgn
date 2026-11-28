@@ -11,7 +11,7 @@ git("bzip2.git", x) {
 
 cxx_static("bz2", x) {
     x.pub.include_dirs = {BZ2_ROOT};
-    x.include_dirs = {BZ2_ROOT};
+    x.include_dirs = {BZ2_ROOT, "cgn_include"};
 
     x.srcs = {
         BZ2_ROOT + "/blocksort.c",

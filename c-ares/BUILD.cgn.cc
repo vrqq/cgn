@@ -14,6 +14,12 @@ cmake("build_cmake", x) {
     // x.vars["ENABLE_DEBUG"] = (x.cfg["optimization"] == "debug"?"ON":"OFF");
     // x.vars["CARES_SHARED"] = "TRUE";
     x.sources_dir = "repo";
+    if (x.cfg["os"] == "mac") {
+        x.vars["CARES_STATIC"] = "ON";
+        x.vars["CARES_SHARED"] = "OFF";
+        x.vars["CMAKE_INSTALL_LIBDIR"] = "lib";
+        x.outputs = {"bin/adig", "bin/ahost", "lib/libcares.a"};
+    }
     if (x.cfg["os"] == "linux") {
         x.outputs = {"bin/adig", "bin/ahost",
             "lib64/libcares.so", "lib64/libcares.so.2", "lib64/libcares.so.2.19.8"};

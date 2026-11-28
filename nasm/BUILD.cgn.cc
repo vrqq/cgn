@@ -57,7 +57,7 @@ shell_script("_prepare_sources", x) {
         "sh", "-c", "cd " + api.shell_escape(generated_dir, x.cfg["host_shell"]) +
         " && " + api.shell_escape(source_dir + "/configure", x.cfg["host_shell"])
     });
-    x.worker.append_cmd({"make", "-C", generated_dir, "-j", "perlreq"});
+    x.worker.append_cmd({"make", "-C", generated_dir, "-j4", "perlreq"});
 
     for (const auto &source : nasm_generated_sources)
         x.script_outputs += {cgn::make_path_base_out("generated/" + source)};
@@ -95,10 +95,11 @@ cxx_executable("nasm", x) {
     x.add_dep("@third_party//zlib", cxx::private_dep);
 
     // Configure selects GNU typeof support for this source release.
-    if (x.cfg["cxx_toolchain"] == "gcc" || x.cfg["cxx_toolchain"] == "llvm")
+    if (x.cfg["cxx_toolchain"] == "gcc" || x.cfg["cxx_toolchain"] == "llvm" ||
+        x.cfg["cxx_toolchain"] == "xcode")
         x.cflags = {"-std=gnu17"};
 
-    if (x.cfg["cxx_toolchain"] == "llvm") {
+    if (x.cfg["cxx_toolchain"] == "llvm" || x.cfg["cxx_toolchain"] == "xcode") {
         x.cflags += {
         // # The inline functions in NASM's headers flag this.
         "-Wno-unused-function",

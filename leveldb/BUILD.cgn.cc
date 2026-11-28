@@ -61,7 +61,7 @@ cxx_static("leveldb", x) {
         };
         x.srcs += {"repo/util/env_windows.cc"};
     }
-    if (x.cfg["os"] == "linux") {
+    if (x.cfg["os"] == "linux" || x.cfg["os"] == "mac") {
         x.defines += {"LEVELDB_PLATFORM_POSIX=1"};
         x.srcs += {"repo/util/env_posix.cc"};
     }
@@ -77,7 +77,7 @@ cxx_executable("leveldbutil", x) {
 static void leveldb_benchmark_init(cxx::CxxContext &x) {
     if (x.cfg["os"] == "win") 
         x.defines += {"LEVELDB_PLATFORM_WINDOWS=1"};
-    if (x.cfg["os"] == "linux") 
+    if (x.cfg["os"] == "linux" || x.cfg["os"] == "mac")
         x.defines += {"LEVELDB_PLATFORM_POSIX=1"};
     x.defines += {"LEVELDB_HAS_PORT_CONFIG_H=1"};
     x.include_dirs = {"repo", "tmp"};

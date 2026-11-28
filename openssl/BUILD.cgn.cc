@@ -112,14 +112,14 @@ shell_script("openssl3_build", x) {
         x.script_outputs = {
             cgn::make_path_base_out("install/bin/openssl.exe"),
             cgn::make_path_base_out("install/lib/libssl.lib"),
-            cgn::make_path_base_out("install/bin/libssl-3-x64.dll"),
+            cgn::make_path_base_out("install/bin/libssl-4-x64.dll"),
             cgn::make_path_base_out("install/lib/libcrypto.lib"),
-            cgn::make_path_base_out("install/bin/libcrypto-3-x64.dll"),
+            cgn::make_path_base_out("install/bin/libcrypto-4-x64.dll"),
         };
         if (x.cfg["optimization"] == "debug")
             x.script_outputs += {
-                cgn::make_path_base_out("install/bin/libssl-3-x64.pdb"),
-                cgn::make_path_base_out("install/bin/libcrypto-3-x64.pdb")
+                cgn::make_path_base_out("install/bin/libssl-4-x64.pdb"),
+                cgn::make_path_base_out("install/bin/libcrypto-4-x64.pdb")
             };
     }
     else 
@@ -128,6 +128,22 @@ shell_script("openssl3_build", x) {
             cgn::make_path_base_out("install/" + unix_libdir + "/libssl.a"),
             cgn::make_path_base_out("install/" + unix_libdir + "/libcrypto.a")
         };
+    if (x.cfg["os"] == "mac") {
+        x.script_outputs += {
+            cgn::make_path_base_out("install/lib/libssl.dylib"),
+            cgn::make_path_base_out("install/lib/libssl.4.dylib"),
+            cgn::make_path_base_out("install/lib/libcrypto.dylib"),
+            cgn::make_path_base_out("install/lib/libcrypto.4.dylib"),
+        };
+    }
+    else if (x.cfg["os"] == "linux") {
+        x.script_outputs += {
+            cgn::make_path_base_out("install/lib64/libssl.so"),
+            cgn::make_path_base_out("install/lib64/libssl.so.4"),
+            cgn::make_path_base_out("install/lib64/libcrypto.so"),
+            cgn::make_path_base_out("install/lib64/libcrypto.so.4"),
+        };
+    }
 
     // prepare enviromnent for make / nmake
     if (x.cfg["os"] == "win")
@@ -152,7 +168,7 @@ shell_script("openssl3_build", x) {
         x.worker.append_escaped_cmd({"nmake > " + api.shell_escape(build_log, x.cfg["host_shell"])});
         x.worker.append_escaped_cmd({"nmake install > " + api.shell_escape(instl_log, x.cfg["host_shell"])});
     }else{
-        x.worker.append_escaped_cmd({"make -j > " + api.shell_escape(build_log, x.cfg["host_shell"])});
+        x.worker.append_escaped_cmd({"make -j4 > " + api.shell_escape(build_log, x.cfg["host_shell"])});
         x.worker.append_escaped_cmd("make install > " + api.shell_escape(instl_log, x.cfg["host_shell"]));
     }
 
@@ -208,34 +224,44 @@ cxx_prebuilt("openssl3_shared", x) {
     cgn::CGNTarget buildt = x.add_dep(":openssl3_build");
     auto instdir = buildt.outputs[0];
 
-    x.pub.include_dirs = {instdir + "/include"};
+    x.pub.include_dirs = {cgn::make_path_base_working(instdir + "/include")};
     if (x.cfg["cxx_toolchain"] == "msvc"){
         x.files = {
             cgn::make_path_base_working(instdir + "/lib/libssl.lib"),
-            cgn::make_path_base_working(instdir + "/bin/libssl-3-x64.dll"),
+            cgn::make_path_base_working(instdir + "/bin/libssl-4-x64.dll"),
             cgn::make_path_base_working(instdir + "/lib/libcrypto.lib"),
-            cgn::make_path_base_working(instdir + "/bin/libcrypto-3-x64.dll"),
+            cgn::make_path_base_working(instdir + "/bin/libcrypto-4-x64.dll"),
         };
         if (x.cfg["optimization"] == "debug")
             x.files += {
-                cgn::make_path_base_working(instdir + "/bin/libssl-3-x64.pdb"),
-                cgn::make_path_base_working(instdir + "/bin/libcrypto-3-x64.pdb")
+                cgn::make_path_base_working(instdir + "/bin/libssl-4-x64.pdb"),
+                cgn::make_path_base_working(instdir + "/bin/libcrypto-4-x64.pdb")
             };
     }
     else if (x.cfg["os"] == "mac")
         x.files = {
             cgn::make_path_base_working(instdir + "/lib/libssl.dylib"),
-            cgn::make_path_base_working(instdir + "/lib/libssl.3.dylib"),
+            cgn::make_path_base_working(instdir + "/lib/libssl.4.dylib"),
             cgn::make_path_base_working(instdir + "/lib/libcrypto.dylib"),
-            cgn::make_path_base_working(instdir + "/lib/libcrypto.3.dylib")
+            cgn::make_path_base_working(instdir + "/lib/libcrypto.4.dylib")
         };
     else
         x.files = {
             cgn::make_path_base_working(instdir + "/lib64/libssl.so"),
-            cgn::make_path_base_working(instdir + "/lib64/libssl.so.3"),
+            cgn::make_path_base_working(instdir + "/lib64/libssl.so.4"),
             cgn::make_path_base_working(instdir + "/lib64/libcrypto.so"),
-            cgn::make_path_base_working(instdir + "/lib64/libcrypto.so.3")
+            cgn::make_path_base_working(instdir + "/lib64/libcrypto.so.4")
         };
+}
+
+cxx_prebuilt("openssl3_exe", x) {
+    const auto built = x.add_dep(":openssl3_build");
+    if (!built.errmsg.empty())
+        throw std::runtime_error("OpenSSL build: " + built.errmsg);
+    if (built.outputs.empty())
+        throw std::runtime_error("OpenSSL build has no installation directory");
+    x.files = {cgn::make_path_base_working(
+        built.outputs[0] + "/bin/openssl" + (x.cfg["os"] == "win" ? ".exe" : ""))};
 }
 
 cxx_sources("system_prebuilt", x) {

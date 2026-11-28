@@ -12,14 +12,21 @@ cxx_static("libuv", x) {
 
     x.include_dirs = x.pub.include_dirs = {base + "include"};
     x.include_dirs += {base + "src"};
+    x.srcs = {
+        base + "src/fs-poll.c", base + "src/idna.c", base + "src/inet.c",
+        base + "src/random.c", base + "src/strscpy.c", base + "src/strtok.c",
+        base + "src/thread-common.c", base + "src/threadpool.c",
+        base + "src/timer.c", base + "src/uv-common.c",
+        base + "src/uv-data-getter-setters.c", base + "src/version.c",
+    };
     
-    if (x.cfg["asan"] == "T")
+    if (x.cfg["cxx_asan"] != "")
         x.defines += {"__ASAN__=1"};
-    if (x.cfg["msan"] == "T")
+    if (x.cfg["cxx_msan"] != "")
         x.defines += {"__MSAN__=1"};
-    if (x.cfg["tsan"] == "T")
+    if (x.cfg["cxx_tsan"] != "")
         x.defines += {"__TSAN__=1"};
-    if (x.cfg["ubsan"] == "T")
+    if (x.cfg["cxx_ubsan"] != "")
         x.defines += {"__UBSAN__=1"};
     
     if (x.cfg["os"] == "win") {
@@ -109,6 +116,10 @@ cxx_static("libuv", x) {
     if (x.cfg["os"] == "mac") {
         x.defines += {"_DARWIN_UNLIMITED_SELECT=1", "_DARWIN_USE_64_BIT_INODE=1"};
         x.srcs += {
+            base + "src/unix/proctitle.c",
+            base + "src/unix/bsd-ifaddrs.c",
+            base + "src/unix/kqueue.c",
+            base + "src/unix/random-getentropy.c",
             base + "/src/unix/darwin-proctitle.c",
             base + "/src/unix/darwin.c",
             base + "/src/unix/fsevents.c"

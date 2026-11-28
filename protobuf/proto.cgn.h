@@ -38,8 +38,8 @@ struct ProtobufContext : private cgn::QuickDepContext {
     // relative path. Commonly, the list is set to ["."].
     cgn::CGNPathArray include_dirs = {"."};
 
-    // The .pb.cc and .pb.h file output dir
-    // set to opt->get_out_prefix_cfg0() if empty.
+    // The generated source directory. Defaults to this target's generated/
+    // subdirectory so each configuration has one producer for its files.
     cgn::CGNPath lang_out;
 
     std::string protoc = "@third_party//protobuf:protoc";

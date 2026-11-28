@@ -30,11 +30,18 @@ shell_script("build_luajit", x, "@cgn.d//library/cxx/cxx.cgn.cc") {
         remove_flag(cinfo.cpp_arg.cflags, flag);
     }
     cinfo.c_arg.cflags += {"-D_GNU_SOURCE"};
+    if (x.cfg["os"] == "mac") {
+        x.worker.append_setenv("MACOSX_DEPLOYMENT_TARGET",
+            x.cfg["cpu"] == "arm64"
+                ? "${MACOSX_DEPLOYMENT_TARGET:-11.0}"
+                : "${MACOSX_DEPLOYMENT_TARGET:-10.13}");
+    }
 
     x.script_outputs = {
         cgn::make_path_base_out("install/bin/luajit"),
         cgn::make_path_base_out("install/lib/libluajit-5.1.a"),
-        cgn::make_path_base_out("install/lib/libluajit-5.1.so"),
+        cgn::make_path_base_out(x.cfg["os"] == "mac"
+            ? "install/lib/libluajit-5.1.dylib" : "install/lib/libluajit-5.1.so"),
     };
 
     x.analysis_outputs = {cgn::make_path_base_out("install")};
@@ -52,7 +59,7 @@ shell_script("build_luajit", x, "@cgn.d//library/cxx/cxx.cgn.cc") {
         std::string h_cflags = api.convert_list_to_string(cinfo_host.c_arg.cflags);
         std::string h_ldflags = api.convert_list_to_string(cinfo_host.exe_arg.ldflags);
         x.worker.append_cmd({"make", "-C", srcdir, "clean"});
-        x.worker.append_cmd({"make", "-j",
+        x.worker.append_cmd({"make", "-j4",
             "-C", srcdir, 
             "PREFIX=" + insdir, 
             "HOST_CC=" + cinfo_host.exe_cc,

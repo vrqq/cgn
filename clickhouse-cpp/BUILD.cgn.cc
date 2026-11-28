@@ -73,8 +73,28 @@ cxx_sources("cityhash", x) {
     };
 }
 
+cxx_static("_benchmark", x) {
+    // Reuse the Google Benchmark 1.9.5 sources pinned by BoringSSL.
+    x.add_dep("@third_party//boringssl:boringssl.git", cxx::order_dep);
+    const std::string root =
+        api.get_filepath("@third_party//boringssl/repo/third_party/benchmark");
+    x.pub.include_dirs = {cgn::make_path_base_working(root + "/include")};
+    x.include_dirs = x.pub.include_dirs;
+    x.pub.defines = {"BENCHMARK_STATIC_DEFINE"};
+    x.defines = {
+        "BENCHMARK_STATIC_DEFINE", "BENCHMARK_VERSION=\"v1.9.5\"",
+        "HAVE_STD_REGEX=1", "HAVE_STEADY_CLOCK=1",
+    };
+    for (const auto &source : api.file_glob(root + "/src/*.cc"))
+        if (source.find("benchmark_main.cc") == std::string::npos)
+            x.srcs += {cgn::make_path_base_working(source)};
+    if (x.cfg["os"] == "win")
+        x.pub.ldflags += {"Shlwapi.lib"};
+}
+
 cxx_executable("bench", x) {
     x.srcs = {"repo/bench/bench.cpp"};
     x.include_dirs = {"repo"};
     x.add_dep(":clickhouse-cpp", cxx::private_dep);
+    x.add_dep(":_benchmark", cxx::private_dep);
 }

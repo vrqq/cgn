@@ -68,6 +68,10 @@ static int _target_init = []() {
             target_all_shared.push_back(":" + shared_name);
         auto shared_factory = [in, expand](cxx::CxxSourcesContext &x) {
             x.defines = {"ABSL_BUILD_DLL"};
+            // ABSL_DLL only controls Windows exports. Unix shared builds
+            // need normal visibility for their public symbols.
+            if (x.cfg["cxx_toolchain"] != "msvc")
+                x.cflags += {"-fvisibility=default"};
             for (auto it : in.srcs + in.hdrs) {
                 std::string str = expand(x.cfg, it);
                 std::string ext = api.lowercase_extension_of_path(str);

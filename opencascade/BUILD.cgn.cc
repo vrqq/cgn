@@ -11,6 +11,9 @@ git("opencascade.git", x) {
 
 cmake("opencascade.cmake", x) {
     x.sources_dir = "repo";
+    x.vars["CMAKE_JOB_POOLS"] = "build=4";
+    x.vars["CMAKE_JOB_POOL_COMPILE"] = "build";
+    x.vars["CMAKE_JOB_POOL_LINK"] = "build";
 
     // Produce a self-contained OCCT SDK.  Optional integrations are disabled
     // so a build does not depend on host packages discovered by CMake.  The
@@ -48,7 +51,7 @@ cmake("opencascade.cmake", x) {
     x.vars["INSTALL_DIR_CMAKE"] = "lib/cmake/opencascade";
     x.vars["CMAKE_EXPORT_NO_PACKAGE_REGISTRY"] = "ON";
 
-    if (x.cfg["os"] == "linux") {
+    if (x.cfg["os"] == "linux" || x.cfg["os"] == "mac") {
         static const std::vector<std::string> libraries = {
             // FoundationClasses
             "TKernel", "TKMath",
@@ -71,8 +74,16 @@ cmake("opencascade.cmake", x) {
         };
 
         const std::string libdir =
-            (x.cfg["optimization"] == "debug" ? "libd/" : "lib/");
+            (x.cfg["os"] == "linux" && x.cfg["optimization"] == "debug"
+                ? "libd/" : "lib/");
         for (const auto &library : libraries) {
+            if (x.cfg["os"] == "mac") {
+                const std::string base = libdir + "lib" + library;
+                x.outputs.push_back(base + ".dylib");
+                x.outputs.push_back(base + ".8.0.dylib");
+                x.outputs.push_back(base + ".8.0.2.dylib");
+                continue;
+            }
             const std::string base = libdir + "lib" + library + ".so";
             x.outputs.push_back(base);
             x.outputs.push_back(base + ".8.0");
@@ -109,11 +120,8 @@ static void occt_shared_library(
     cxx::CxxContext &x,
     std::initializer_list<const char *> dependencies
 ) {
-    // This native graph currently models the deliberately headless Linux
-    // configuration above.  Platform-specific source selection and export
-    // details still need to be supplied for macOS and Windows.
-    if (x.cfg["os"] != "linux")
-        throw std::runtime_error("native OCCT targets currently support Linux only");
+    if (x.cfg["os"] != "linux" && x.cfg["os"] != "mac")
+        throw std::runtime_error("native OCCT targets support Linux and macOS only");
 
     const auto headers = x.add_dep(":_headers", cxx::order_dep);
     if (headers.outputs.empty())
@@ -128,27 +136,36 @@ static void occt_shared_library(
     // On Unix OCCT's Standard_EXPORT is intentionally empty and relies on
     // normal ELF visibility.  Override CGN's hidden/whole-program defaults so
     // toolkit APIs remain available to the other shared libraries.
-    x.cflags += {"-fvisibility=default", "-fno-whole-program"};
-    x.ldflags += {"-ldl", "-Wl,--no-as-needed"};
-    if (x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
+    x.cflags += {"-fvisibility=default"};
+    if (x.cfg["os"] == "linux") {
+        x.cflags += {"-fno-whole-program"};
+        x.ldflags += {"-ldl", "-Wl,--no-as-needed"};
+    }
+    if (x.cfg["os"] == "linux" &&
+        x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
         x.cfg["cxx_tsan"] == "" && x.cfg["cxx_msan"] == "" &&
         x.cfg["cxx_lsan"] == "") {
         x.ldflags += {"-Wl,--no-undefined"};
     }
-    x.perferred_binary_name = "lib" + x.name + ".so";
+    x.perferred_binary_name = "lib" + x.name +
+        (x.cfg["os"] == "mac" ? ".dylib" : ".so");
 
     // A toolkit directory contains its production packages plus an optional
     // GTests directory.  Resolve the recursive source patterns here so tests
     // cannot leak into the library target.
     const std::string source_prefix =
         "@third_party/opencascade/repo/src/*/" + x.name + "/";
-    for (const char *extension : {"cxx", "cpp", "c"}) {
+    for (const char *extension : {"cxx", "cpp", "c", "mm"}) {
+        if (std::string(extension) == "mm" && x.cfg["os"] != "mac")
+            continue;
         for (const auto &source :
              api.file_glob(source_prefix + "**." + extension)) {
             if (source.find("/GTests/") == std::string::npos)
                 x.srcs.push_back(cgn::make_path_base_working(source));
         }
     }
+    if (x.cfg["os"] == "mac" && x.name == "TKService")
+        x.ldflags += {"-framework", "Cocoa", "-framework", "IOKit"};
 
     // Link the toolkit files explicitly.  The current cxx dependency merger
     // destructively consumes LinkAndRunInfo, so a toolkit used by more than
@@ -164,7 +181,8 @@ static void occt_shared_library(
             );
         x.ldflags += {dep.outputs[0]};
     }
-    x.ldflags += {"-Wl,--as-needed"};
+    if (x.cfg["os"] == "linux")
+        x.ldflags += {"-Wl,--as-needed"};
 }
 
 #define OCCT_SHARED(name, ...) \

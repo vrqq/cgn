@@ -64,7 +64,7 @@ void config_target(cxx::CxxContext &x) {
             x.ldflags = {
                 "-lpthread",
                 "-lm",
-                "-framework CoreFoundation"
+                "-framework", "CoreFoundation"
             };
         else
             x.ldflags = {
@@ -91,15 +91,13 @@ cxx_sources("protobuf_headers", x) {
 // dir : repo/third_party/utf8_range
 // ---------------------------------
 
-cxx_sources("utf8_range", x) {
+cxx_static("utf8_range", x) {
     x.pub.include_dirs = {"repo/third_party/utf8_range"};
     x.srcs = {"repo/third_party/utf8_range/utf8_range.c"};
 }
 
-cxx_static("utf8_validity", x) {
-    x.pub.include_dirs = {"repo/third_party/utf8_range"};
-    x.add_dep(":utf8_range", cxx::inherit);
-    x.add_dep("@third_party//abseil-cpp:abseil-cpp_headers", cxx::inherit);
+alias("utf8_validity", x) {
+    x.actual_label = ":utf8_range";
 }
 
 // repo/cmake/libupb.cmake
@@ -121,19 +119,24 @@ cxx_static("upb", x) {
 // -------------------------------
 
 cxx_executable("protoc-gen-upb", x) {
+    config_target(x);
     x.include_dirs = {"repo/src", "repo/upb_generator/cmake"};
     x.srcs = add_prefix(protoc_gen_upb_srcs, "repo/")
            + add_prefix({"google/protobuf/compiler/plugin.upb_minitable.c"}, "repo/upb_generator/cmake/");
     x.add_dep(":upb", cxx::private_dep);
+    x.add_dep(":utf8_validity", cxx::private_dep);
+    x.add_dep(":libprotobuf", cxx::private_dep);
     x.add_dep("@third_party//abseil-cpp", cxx::private_dep);
 }
 
 cxx_executable("protoc-gen-upbdefs", x) {
+    config_target(x);
     x.include_dirs = {"repo/src", "repo/upb_generator/cmake"};
     x.srcs = add_prefix(protoc_gen_upbdefs_srcs, "repo/")
            + add_prefix({"google/protobuf/compiler/plugin.upb_minitable.c"}, "repo/upb_generator/cmake/");
     x.add_dep(":upb", cxx::private_dep);
     x.add_dep(":utf8_validity", cxx::private_dep);
+    x.add_dep(":libprotobuf", cxx::private_dep);
     x.add_dep("@third_party//abseil-cpp", cxx::private_dep);
 }
 
@@ -164,9 +167,9 @@ cxx_sources("libprotoc_shared_sources", x) {
 cxx_static("libprotoc", x) {
     x.perferred_binary_name =
         x.cfg["os"] == "win" ? "protoc.lib" : "libprotoc.a";
-    x.add_dep(":libprotoc_sources", cxx::inherit);
+    x.add_dep(":libprotoc_sources", cxx::inherit | cxx::archive);
     x.add_dep(":libprotobuf", cxx::private_dep);
-    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::private_dep);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::inherit);
 }
 
 cxx_shared("libprotoc_shared", x) {
@@ -220,8 +223,8 @@ cxx_sources("libprotobuf-lite_shared_sources", x) {
 cxx_static("libprotobuf-lite", x) {
     x.perferred_binary_name =
         x.cfg["os"] == "win" ? "protobuf-lite.lib" : "libprotobuf-lite.a";
-    x.add_dep(":libprotobuf-lite_sources", cxx::inherit);
-    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::private_dep);
+    x.add_dep(":libprotobuf-lite_sources", cxx::inherit | cxx::archive);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::inherit);
 }
 
 cxx_shared("libprotobuf-lite_shared", x) {
@@ -263,8 +266,8 @@ cxx_sources("libprotobuf_shared_sources", x) {
 cxx_static("libprotobuf", x) {
     x.perferred_binary_name =
         x.cfg["os"] == "win" ? "protobuf.lib" : "libprotobuf.a";
-    x.add_dep(":libprotobuf_sources", cxx::inherit);
-    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::private_dep);
+    x.add_dep(":libprotobuf_sources", cxx::inherit | cxx::archive);
+    x.add_dep("@third_party//abseil-cpp:abseil-cpp_static", cxx::inherit);
 }
 
 cxx_shared("libprotobuf_shared", x) {

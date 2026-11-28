@@ -34,7 +34,9 @@ cxx_sources("libgrpc_third_party_upb", x) {
         "upb/lex/unicode.c",
         "upb/mem/alloc.c",
         "upb/mem/arena.c",
+        "upb/message/internal/compare_unknown.c",
         "upb/message/internal/extension.c",
+        "upb/message/internal/iterator.c",
         "upb/message/internal/message.c",
         "upb/message/accessors.c",
         "upb/message/array.c",
@@ -53,6 +55,7 @@ cxx_sources("libgrpc_third_party_upb", x) {
         "upb/mini_table/internal/message.c",
         "upb/mini_table/compat.c",
         "upb/mini_table/extension_registry.c",
+        "upb/mini_table/generated_registry.c",
         "upb/mini_table/message.c",
         "upb/reflection/internal/def_builder.c",
         "upb/reflection/internal/strdup2.c",
@@ -72,11 +75,16 @@ cxx_sources("libgrpc_third_party_upb", x) {
         "upb/reflection/oneof_def.c",
         "upb/reflection/service_def.c",
         "upb/text/encode.c",
+        "upb/text/internal/encode.c",
         "upb/wire/decode.c",
+        "upb/wire/internal/decoder.c",
         "upb/wire/encode.c",
         "upb/wire/eps_copy_input_stream.c",
         "upb/wire/reader.c"
     });
+    x.srcs += {
+        repo_dir + "/src/core/ext/upb-gen/google/protobuf/descriptor.upb_minitable.c"
+    };
     x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
 }
 

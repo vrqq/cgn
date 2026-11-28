@@ -19,7 +19,10 @@ cxx_sources("abseil-cpp_headers", x) {
 cxx_static("abseil-cpp_static", x) {
     x.perferred_binary_name =
         x.cfg["os"] == "win" ? "abseil-cpp.lib" : "libabseil-cpp.a";
-    x.add_dep(":abseil-cpp_sources", cxx::inherit);
+    x.add_dep(":abseil-cpp_sources", cxx::inherit | cxx::archive);
+    x.add_dep(":random_random", cxx::inherit | cxx::archive);
+    if (x.cfg["os"] == "mac")
+        x.pub.ldflags += {"-framework", "CoreFoundation"};
 }
 
 cxx_shared("abseil-cpp_shared", x) {
@@ -27,7 +30,11 @@ cxx_shared("abseil-cpp_shared", x) {
         x.cfg["os"] == "win" ? "abseil-cpp.dll" : "libabseil-cpp.so";
     x.defines = {"ABSL_BUILD_DLL"};
     x.pub.defines = {"ABSL_CONSUME_DLL"};
-    x.add_dep(":abseil-cpp_shared_sources", cxx::inherit);
+    x.pub.include_dirs = {"repo"};
+    x.add_dep(":abseil-cpp_shared_sources", cxx::private_dep);
+    x.add_dep(":random_random__shared_src", cxx::private_dep);
+    if (x.cfg["os"] == "mac")
+        x.ldflags += {"-framework", "CoreFoundation"};
 }
 
 alias("abseil-cpp", x) {

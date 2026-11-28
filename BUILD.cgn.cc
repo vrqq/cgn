@@ -178,3 +178,42 @@ group("all", x) {
     if (x.cfg["os"] == "win")
         x.add_deps({"perl:perl_win"});
 }
+
+// Complete native target coverage, including alternate libraries, tests,
+// benchmarks, and code generators omitted from the production-only group.
+group("all_targets", x) {
+    x.add_deps({
+        ":all",
+        "boringssl:pki_shared",
+        "boringssl:ssl_test",
+        "boringssl:crypto_test",
+        "bzip2:bzip2_exe",
+        "clickhouse-cpp:bench",
+        "cpp-httplib:without_ssl",
+        "date:shared",
+        "googletest:gtest_main",
+        "googletest:gmock_main",
+        "grpc:libgrpc_upb_protos",
+        "leveldb:leveldbbench",
+        "libarchive:smoke",
+        "openssl:openssl3_shared",
+        "openssl:openssl3_exe",
+        "openssl:host_openssl3_exe",
+        "protobuf:protoc-gen-upb",
+        "protobuf:protoc-gen-upbdefs",
+        "re2:compile_test",
+        "thrift:host_compiler",
+        "wcdb:wcdb_smoke",
+        "zlib:zlib_test",
+        "zlib:zlib_test_infcover",
+        "zlib:zlib_test_minigzip",
+    });
+    if (x.cfg["os"] == "win") {
+        x.add_deps({
+            "nodejs:node-gyp-image-redir",
+            "nodejs:node20_win_export",
+            "nodejs:node22_win_export",
+            "nodejs:electron_37.2.4_win_export",
+        });
+    }
+}

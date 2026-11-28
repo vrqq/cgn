@@ -15,7 +15,7 @@ static std::string _tbb_def_file(const cgn::Configuration cfg,
     };
     // repo/cmake/compiler/Clang.cmake
     // script for for llvm linker (lld) is not same as GNU ld
-    if (cfg["cxx_toolchain"] == "llvm" && cfg["os"] == "mac")
+    if (cfg["os"] == "mac")
         return _rv("mac64");
 
     if (cfg["cxx_toolchain"] == "msvc") {

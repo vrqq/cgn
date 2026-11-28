@@ -2,6 +2,35 @@
 
 static const std::string XZ_ROOT = "repo";
 
+// The Git checkout has no generated config.h. Match the native macOS
+// configuration without requiring an Autotools bootstrap.
+static void xz_platform_config(cxx::CxxContext &x) {
+    if (x.cfg["os"] != "mac") {
+        x.defines += {"HAVE_CONFIG_H"};
+        return;
+    }
+    x.defines += {
+        "_DARWIN_C_SOURCE", "HAVE_STDBOOL_H", "HAVE__BOOL=1",
+        "HAVE_STDINT_H", "HAVE_INTTYPES_H", "HAVE_CHECK_CRC32",
+        "HAVE_CHECK_CRC64", "HAVE_CHECK_SHA256", "HAVE_ENCODERS",
+        "HAVE_DECODERS", "HAVE_LZIP_DECODER", "HAVE_MF_BT2",
+        "HAVE_MF_BT3", "HAVE_MF_BT4", "HAVE_MF_HC3", "HAVE_MF_HC4",
+        "HAVE_CLOCK_GETTIME", "HAVE_CLOCK_MONOTONIC", "MYTHREAD_POSIX",
+        "HAVE___BUILTIN_BSWAPXX", "HAVE___BUILTIN_ASSUME_ALIGNED",
+        "HAVE_FUNC_ATTRIBUTE_CONSTRUCTOR", "TUKLIB_FAST_UNALIGNED_ACCESS",
+        "TUKLIB_CPUCORES_SYSCTL", "TUKLIB_PHYSMEM_SYSCONF",
+        "HAVE_SYS_PARAM_H", "HAVE_SYSCTLBYNAME", "HAVE_GETRLIMIT",
+        "HAVE_FUTIMENS", "HAVE_MBRTOWC", "HAVE_OPTRESET",
+        "HAVE_STRUCT_STAT_ST_ATIMESPEC_TV_NSEC", "HAVE_VASPRINTF",
+        "HAVE_WCWIDTH",
+    };
+    for (const char *filter : {"ARM", "ARM64", "ARMTHUMB", "DELTA", "IA64",
+                               "LZMA1", "LZMA2", "POWERPC", "RISCV", "SPARC", "X86"}) {
+        x.defines.push_back(std::string("HAVE_ENCODER_") + filter);
+        x.defines.push_back(std::string("HAVE_DECODER_") + filter);
+    }
+}
+
 // XZ Utils 5.8.4 https://tukaani.org/xz/
 git("xz.git", x) {
     x.repo = "https://codeberg.org/tukaani/xz.git";
@@ -26,9 +55,9 @@ cxx_static("lzma", x) {
 
     x.pub.ldflags = {"-lpthread"};
     x.defines = {
-        "HAVE_CONFIG_H",
         "TUKLIB_SYMBOL_PREFIX=lzma_"
     };
+    xz_platform_config(x);
 
     x.srcs = {
         XZ_ROOT + "/src/common/tuklib_physmem.c",
@@ -122,12 +151,12 @@ cxx_static("lzma", x) {
 
 cxx_executable("xz", x) {
     x.defines = {
-        "HAVE_CONFIG_H",
         "PACKAGE_NAME=\"XZ Utils\"",
         "PACKAGE_BUGREPORT=\"xz@tukaani.org\"",
         "PACKAGE_URL=\"https://tukaani.org/xz/\"",
         "ASSUME_RAM=128"
     };
+    xz_platform_config(x);
     x.include_dirs = {
         XZ_ROOT,
         XZ_ROOT + "/src/common",

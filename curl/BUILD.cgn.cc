@@ -118,6 +118,9 @@ void apply_platform_config(cxx::CxxContext &x) {
         x.defines += {
             "HAVE_POSIX_STRERROR_R", "SIZEOF_LONG=8", "CURL_OS=\"Darwin\"",
         };
+        x.pub.ldflags += {
+            "-framework", "CoreFoundation", "-framework", "SystemConfiguration",
+        };
     }
 }
 

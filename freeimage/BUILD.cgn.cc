@@ -9,8 +9,11 @@ git("freeimage.git", x) {
 
 cmake("freeimage.cmake", x) {
     x.sources_dir = "repo";
+    x.vars["CMAKE_JOB_POOLS"] = "build=4";
+    x.vars["CMAKE_JOB_POOL_COMPILE"] = "build";
+    x.vars["CMAKE_JOB_POOL_LINK"] = "build";
 
-    // Build the normal Linux shared library with the codecs vendored by
+    // Build the shared library with the codecs vendored by
     // FreeImage.  In particular, do not let installed system libraries
     // silently change the resulting ABI or feature set.
     x.vars["BUILD_SHARED_LIBS"] = "ON";
@@ -31,16 +34,20 @@ cmake("freeimage.cmake", x) {
             "lib/libFreeImage.so.3.19.33",
         };
     }
+    else if (x.cfg["os"] == "mac") {
+        x.outputs = {
+            "lib/libFreeImage.dylib",
+            "lib/libFreeImage.3.dylib",
+            "lib/libFreeImage.3.19.33.dylib",
+        };
+    }
 }
 
 static const std::string FREEIMAGE_ROOT = "repo/Source";
 
 static void freeimage_common(cxx::CxxContext &x) {
-    // The native graph below currently models FreeImage's Unix makefile
-    // configuration.  macOS and Windows need their own platform definitions
-    // and source selections before these targets can be enabled there.
-    if (x.cfg["os"] != "linux")
-        throw std::runtime_error("native FreeImage targets currently support Linux only");
+    if (x.cfg["os"] != "linux" && x.cfg["os"] != "mac")
+        throw std::runtime_error("native FreeImage targets support Linux and macOS only");
 
     x.include_dirs = {
         FREEIMAGE_ROOT,
@@ -368,13 +375,14 @@ cxx_shared("freeimage_shared", x) {
     // Clang intentionally leaves sanitizer runtime references in DSOs for
     // the final executable to provide. --no-undefined rejects that valid
     // sanitizer linkage model.
-    if (x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
+    if (x.cfg["os"] == "linux" &&
+        x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
         x.cfg["cxx_tsan"] == "" && x.cfg["cxx_msan"] == "" &&
         x.cfg["cxx_lsan"] == "") {
         x.ldflags += {"-Wl,--no-undefined"};
     }
     x.perferred_binary_name =
-        (x.cfg["os"] == "win" ? "FreeImage.dll" : "libFreeImage.so");
+        (x.cfg["os"] == "mac" ? "libFreeImage.dylib" : "libFreeImage.so");
 }
 
 alias("freeimage", x) {
