@@ -1,10 +1,10 @@
 #include <cgn>
 #include "@cgn.d/library/perl/test_module.cgn.h"
 
-// Openssl 3.6.1
+// OpenSSL 4.1.0
 git("openssl.git", x) {
     x.repo = "https://github.com/openssl/openssl.git";
-    x.commit_id = "c9a9e5b10105ad850b6e4d1122c645c67767c341";
+    x.commit_id = "2f4e3a5fec05394068cfa7379890ab552483a8a6";
     x.dest_dir = "repo";
 }
 

@@ -2,7 +2,7 @@
 
 git("cnl.git", x) {
     x.repo = "https://github.com/vrqq/cnl-fixing.git";
-    x.commit_id = "731242356be760648d4fde21454867604631be6c";
+    x.commit_id = "3ef9b0e224f135dbfed9d210fa8bdf53367b18ff";
     x.dest_dir = "repo";
 }
 

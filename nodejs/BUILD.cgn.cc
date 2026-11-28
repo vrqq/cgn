@@ -1,9 +1,9 @@
 #include <cgn>
 
-// chore: release v8.5.0 (#1673)
+// node-addon-api 8.9.2
 git("node-addon-api.git", x) {
     x.repo = "https://github.com/nodejs/node-addon-api.git";
-    x.commit_id = "6babc960154752f686a7dca8e712991a976a754b";
+    x.commit_id = "2faf3294972dfcb3707fd5e28d451485f19e3dad";
     x.dest_dir = "node-addon-api";
 }
 
@@ -33,14 +33,14 @@ cxx_sources("node-gyp-image-redir", x) {
 // ABI version 9
 git("node20.git", x) {
     x.repo = "https://github.com/nodejs/node.git";
-    x.commit_id = "b08ee299b07b6fd351865849949b2871b1020004";
+    x.commit_id = "3626fea570e44896ad99aaf3bf6e59def5adede5";
     x.dest_dir = "node20";
 }
 
 // 2025-07-15, Version 22.17.1 'Jod' (LTS)
 git("node22.git", x) {
     x.repo = "https://github.com/nodejs/node.git";
-    x.commit_id = "1073ab06c8f80b6d7c995a1362502767cf498c0b";
+    x.commit_id = "60553651579ec33ca1aef9e1eedab2c3855f1f7e";
     x.dest_dir = "node22";
 }
 

@@ -1,33 +1,38 @@
 #include <cgn>
 
-// v0.22.0
+// Thrift 0.25.0
 git("thrift.git", x) {
     x.repo = "https://github.com/apache/thrift.git";
-    x.commit_id = "af9ac170f4de895266de4b6f9f3e68a58f113760";
+    x.commit_id = "27e8a425ffb498e190df3a12e239326bf5ba9ed6";
     x.dest_dir = "repo";
 }
 
-custom_command("_prep_thrift_compiler", x) {
-    auto cpath = [&](cgn::CGNPath p){
-        return api.shell_escape(x.rebase_path(p));
-    };
+shell_script("_prep_thrift_compiler", x) {
+    x.add_dep(":thrift.git", x.cfg);
+    cgn::CGNTargetMaker *mk = x.opt->confirm();
+    if (!mk)
+        return;
 
-    x.opt_confirm_cached();
-    x.append_escaped_cmd("flex" 
-        " -o " + cpath(cgn::make_path_base_out("src/thrift/thriftl.cc"))
-        + " " + cpath(cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thriftl.ll"))
-    );
-    x.append_escaped_cmd("bison -y"
-        " -o " + cpath(cgn::make_path_base_out("src/thrift/thrifty.cc"))
-        + " --defines=" + cpath(cgn::make_path_base_out("src/thrift/thrifty.hh"))
-        + " " + cpath(cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thrifty.yy"))
-    );
-    
-    x.watch_inputs = {
+    auto path = [&](cgn::CGNPath p) {
+        return api.rebase_path(p, "", mk);
+    };
+    const cgn::CGNPath out_dir = cgn::make_path_base_out("src/thrift");
+    x.worker.append_cmd({"mkdir", "-p", path(out_dir)});
+    x.worker.append_cmd({
+        "flex", "-o", path(cgn::make_path_base_out("src/thrift/thriftl.cc")),
+        path(cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thriftl.ll"))
+    });
+    x.worker.append_cmd({
+        "bison", "-y", "-o", path(cgn::make_path_base_out("src/thrift/thrifty.cc")),
+        "--defines=" + path(cgn::make_path_base_out("src/thrift/thrifty.hh")),
+        path(cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thrifty.yy"))
+    });
+
+    x.extra_watch_files = {
         cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thriftl.ll"),
         cgn::make_path_base_script("repo/compiler/cpp/src/thrift/thrifty.yy")
     };
-    x.watch_outputs = {
+    x.script_outputs = {
         cgn::make_path_base_out("src/thrift/thriftl.cc"), 
         cgn::make_path_base_out("src/thrift/thrifty.cc"),
         cgn::make_path_base_out("src/thrift/thrifty.hh"),
@@ -74,7 +79,6 @@ cxx_static("thrift", x) {
         "src/thrift/TUuid.cpp",
         "src/thrift/async/TAsyncChannel.cpp",
         "src/thrift/async/TAsyncProtocolProcessor.cpp",
-        "src/thrift/async/TConcurrentClientSyncInfo.h",
         "src/thrift/async/TConcurrentClientSyncInfo.cpp",
         "src/thrift/concurrency/ThreadManager.cpp",
         "src/thrift/concurrency/TimerManager.cpp",
@@ -143,18 +147,25 @@ cxx_static("thrift", x) {
     };
 
     x.srcs = add_prefix("repo/lib/cpp/", thriftcpp_SOURCES + thriftcpp_threads_SOURCES);
+    for (auto &source : x.srcs) {
+        if (source.to_string().find("src/thrift/TUuid.cpp") != std::string::npos)
+            source = cgn::make_path_base_script("tuuid_no_boost.cpp");
+    }
     x.defines = {"THRIFT_STATIC_DEFINE"};
-    x.include_dirs = {"repo/lib/cpp/src", "configured_include_rhel"};
+    x.include_dirs = {
+        "boost_shim", "repo/lib/cpp/src", "configured_include_rhel"
+    };
 }
 
 cxx_static("thriftz", x) {
     std::vector<std::string> thriftcppz_SOURCES = {
         "src/thrift/transport/TZlibTransport.cpp",
         "src/thrift/protocol/THeaderProtocol.cpp",
-        "src/thrift/transport/THeaderTransport.cpp",
-        "src/thrift/protocol/THeaderProtocol.cpp",
         "src/thrift/transport/THeaderTransport.cpp"
     };
     x.srcs = add_prefix("repo/lib/cpp/", thriftcppz_SOURCES);
+    x.include_dirs = {
+        "boost_shim", "repo/lib/cpp/src", "configured_include_rhel"
+    };
     x.add_dep("@third_party//zlib", cxx::private_dep);
 }

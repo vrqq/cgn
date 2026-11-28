@@ -2,7 +2,7 @@
 
 git("tomlplusplus.git", x) {
     x.repo = "https://github.com/marzer/tomlplusplus.git";
-    x.commit_id = "1f7884e59165e517462f922e7b6de131bd9844f3";
+    x.commit_id = "efd80e03356af65c7d4e61c56ffb326b34f8d0f4";
     x.dest_dir = "repo";
 }
 

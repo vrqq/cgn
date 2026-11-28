@@ -2,11 +2,11 @@
 
 static const std::string XZ_ROOT = "repo";
 
-// XZ Utils 5.8.3 https://tukaani.org/xz/
+// XZ Utils 5.8.4 https://tukaani.org/xz/
 git("xz.git", x) {
     x.repo = "https://codeberg.org/tukaani/xz.git";
     x.dest_dir = XZ_ROOT;
-    x.commit_id = "4b73f2ec19a99ef465282fbce633e8deb33691b3";
+    x.commit_id = "d3e650e63c110e830fd5391e7f8b45df0b91d3da";
 }
 
 cxx_static("lzma", x) {

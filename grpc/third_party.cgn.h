@@ -18,7 +18,11 @@ cxx_sources("libgrpc_third_party_upb_headers", x) {
 cxx_sources("libgrpc_third_party_upb", x) {
     x.cflags = {"-Wno-unused-parameter"};
     x.pub.include_dirs = {repo_dir + "/third_party/upb"};
-    x.include_dirs = {repo_dir + "/third_party/upb"};
+    x.include_dirs = {
+        repo_dir + "/third_party/upb",
+        repo_dir + "/src/core/ext/upb-gen",
+        repo_dir + "/src/core/ext/upbdefs-gen"
+    };
     x.srcs = add_prefix(repo_dir + "/third_party/upb/", {
         "upb/base/status.c",
         "upb/hash/common.c",
@@ -73,7 +77,6 @@ cxx_sources("libgrpc_third_party_upb", x) {
         "upb/wire/eps_copy_input_stream.c",
         "upb/wire/reader.c"
     });
-    x.add_dep(":libgrpc_upb_protos", cxx::private_dep);
     x.add_dep(":libgrpc_third_party_utf8_range", cxx::private_dep);
 }
 

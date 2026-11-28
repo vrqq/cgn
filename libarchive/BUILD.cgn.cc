@@ -44,7 +44,7 @@ static bool pick_existing_dep(
 git("libarchive.git", x) {
     x.repo = "https://github.com/libarchive/libarchive.git";
     x.dest_dir = LIBARCHIVE_ROOT;
-    x.commit_id = "3a9249b4eeb2a101ca4e0d2b12e4007642bac126";
+    x.commit_id = "03036ffa409a2aa1c5bbad35be2202641a040fda";
 }
 
 cxx_static("archive_static", x) {
@@ -306,4 +306,3 @@ cxx_executable("smoke", x) {
     x.srcs = {"smoke.c"};
     x.add_dep(":archive_static", cxx::private_dep);
 }
-

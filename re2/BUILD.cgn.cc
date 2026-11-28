@@ -1,9 +1,9 @@
 #include <cgn>
 
-// 2024-07-02
+// RE2 2025-11-05
 git("re2.git", x) {
     x.repo = "https://github.com/google/re2.git";
-    x.commit_id = "6dcd83d60f7944926bfd308cc13979fc53dd69ca";
+    x.commit_id = "927f5d53caf8111721e734cf24724686bb745f55";
 }
 
 static std::vector<std::string> re2_sources(const std::string &prefix) {

@@ -1,7 +1,8 @@
 #include <cgn>
 #include "src_list.cgn.h"
+#include "@cgn.d/library/utility/shell_script.cgn.h"
 
-// v26.1
+// NASM 3.02
 // git("nasm.git", x) {
 //     x.repo = "https://github.com/netwide-assembler/nasm.git";
 //     x.commit_id = "cd37b81b320ead83ca5a6bbce5da0a6456663bc6"; //NASM 2.16.03
@@ -11,7 +12,7 @@
 // chromium deps version
 git("nasm.git", x) {
     x.repo = "https://chromium.googlesource.com/chromium/deps/nasm";
-    x.commit_id = "767a169c8811b090df222a458b25dfa137fc637e";  // Mon Nov 18 13:57:11 2024
+    x.commit_id = "4a56d66ed9626d5a3ded5414c9d8b7f1a48ce065";
     x.dest_dir = "repo";
 }
 
@@ -30,19 +31,75 @@ std::vector<std::string> add_prefix(const std::string &prefix, std::initializer_
     return rv;
 }
 
+static std::vector<std::string> add_prefix(const std::string &prefix,
+                                           std::vector<std::string> in) {
+    for (auto &item : in)
+        item = prefix + item;
+    return in;
+}
+
+shell_script("_prepare_sources", x) {
+    x.add_dep(":nasm.git", x.cfg);
+    cgn::CGNTargetMaker *mk = x.opt->confirm();
+    if (!mk)
+        return;
+
+    const std::string source_dir = api.rebase_path("repo", "", mk);
+    const std::string generated_dir =
+        api.rebase_path(cgn::make_path_base_out("generated"), "", mk);
+
+    x.worker.append_cmd({
+        "sh", "-c", "cd " + api.shell_escape(source_dir, x.cfg["host_shell"]) +
+        " && ./autogen.sh"
+    });
+    x.worker.append_cmd({"mkdir", "-p", generated_dir});
+    x.worker.append_cmd({
+        "sh", "-c", "cd " + api.shell_escape(generated_dir, x.cfg["host_shell"]) +
+        " && " + api.shell_escape(source_dir + "/configure", x.cfg["host_shell"])
+    });
+    x.worker.append_cmd({"make", "-C", generated_dir, "-j", "perlreq"});
+
+    for (const auto &source : nasm_generated_sources)
+        x.script_outputs += {cgn::make_path_base_out("generated/" + source)};
+    x.script_outputs += {
+        cgn::make_path_base_out("generated/config/config.h"),
+        cgn::make_path_base_out("generated/version.h")
+    };
+    x.analysis_outputs = {cgn::make_path_base_out("generated")};
+}
+
 cxx_executable("nasm", x) {
-    x.include_dirs = add_prefix("repo/", {
+    cgn::CGNTarget generated = x.add_dep(":_prepare_sources", cxx::order_dep);
+    const std::string generated_dir = generated.outputs[0] + "/";
+    x.include_dirs = {
+        cgn::make_path_base_working(generated_dir),
+        cgn::make_path_base_working(generated_dir + "include"),
+        cgn::make_path_base_working(generated_dir + "x86"),
+        cgn::make_path_base_working(generated_dir + "asm"),
+        cgn::make_path_base_working(generated_dir + "disasm"),
+        cgn::make_path_base_working(generated_dir + "output")
+    };
+    x.include_dirs += add_prefix("repo/", {
                         ".",
                         "asm",
                         "disasm",
                         "include",
                         "output",
                         "x86"});
-    x.defines = {"HAVE_CONFIG_H", "_CRT_NONSTDC_NO_WARNINGS"};
-    x.srcs = add_prefix("repo/", nasmlib_sources) + add_prefix("repo/", nasm_sources);
+    x.defines = {
+        "HAVE_CONFIG_H", "HAVE_STDBOOL_H=1", "_CRT_NONSTDC_NO_WARNINGS"
+    };
+    x.srcs = add_prefix("repo/", nasm_repo_sources);
+    for (const auto &source : nasm_generated_sources)
+        x.srcs += {cgn::make_path_base_working(generated_dir + source)};
+    x.add_dep("@third_party//zlib", cxx::private_dep);
+
+    // Configure selects GNU typeof support for this source release.
+    if (x.cfg["cxx_toolchain"] == "gcc" || x.cfg["cxx_toolchain"] == "llvm")
+        x.cflags = {"-std=gnu17"};
 
     if (x.cfg["cxx_toolchain"] == "llvm") {
-        x.cflags = {
+        x.cflags += {
         // # The inline functions in NASM's headers flag this.
         "-Wno-unused-function",
 

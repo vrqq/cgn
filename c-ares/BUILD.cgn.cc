@@ -2,7 +2,7 @@
 
 git("c-ares.git", x) {
     x.repo = "https://github.com/c-ares/c-ares.git";
-    x.commit_id = "5899dea2b1f8e78f311aaed7db98b82b5537c9f9";
+    x.commit_id = "bc91829cce983a35ec01f5dbc05465858a3df469";
     x.dest_dir = "repo";
 }
 
@@ -16,7 +16,7 @@ cmake("build_cmake", x) {
     x.sources_dir = "repo";
     if (x.cfg["os"] == "linux") {
         x.outputs = {"bin/adig", "bin/ahost",
-            "lib64/libcares.so", "lib64/libcares.so.2", "lib64/libcares.so.2.17.3"};
+            "lib64/libcares.so", "lib64/libcares.so.2", "lib64/libcares.so.2.19.8"};
     }
     if (x.cfg["os"] == "win") {
         x.outputs = {"bin/adig.exe", "bin/ahost.exe", 

@@ -1,11 +1,10 @@
 #include <cgn>
 
-// asio version 1.34.2 released 
-// master branch on Apr 11, 2024
+// Asio 1.39.0
 git("asio.git", x) {
     x.dest_dir = "repo";
     x.repo = "https://github.com/chriskohlhoff/asio.git";
-    x.commit_id = "ed6aa8a13d51dfc6c00ae453fc9fb7df5d6ea963";
+    x.commit_id = "190a8d8daf1cc62909b4e0c72ff491ba264ca98e";
 }
 
 cxx_sources("without_ssl", x) {

@@ -2,7 +2,7 @@
 
 git("tinyxml2.git", x) {
     x.repo = "https://github.com/leethomason/tinyxml2.git";
-    x.commit_id = "312a8092245df393db14a0b2427457ed2ba75e1b";
+    x.commit_id = "9148bdf719e997d1f474be6bcc7943881046dba1";
     x.dest_dir = "repo";
 }
 

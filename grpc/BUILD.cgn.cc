@@ -9,6 +9,10 @@ git("grpc.git", x) {
     x.repo = "https://github.com/grpc/grpc.git";
     x.commit_id = "ee6c934222c4ad96bbec18845c4d8e8762983189";
     x.dest_dir = repo_dir;
+    x.post_script.cwd = "repo";
+    x.post_script.command = {
+        "git", "submodule", "update", "--init", "third_party/grpc-proto"
+    };
 }
 
 // Build RE2 as sources inside the final gRPC binary. The standalone RE2
@@ -48,7 +52,12 @@ cxx_sources("grpc_build_settings", x) {
             "-Wno-unused-parameter"
         };
     }
-    x.pub.include_dirs = {repo_dir + "/include", repo_dir};
+    x.pub.include_dirs = {
+        repo_dir + "/include",
+        repo_dir,
+        repo_dir + "/src/core/ext/upb-gen",
+        repo_dir + "/src/core/ext/upbdefs-gen"
+    };
     x.add_dep(":libgrpc_third_party_xxhash", cxx::inherit);
     x.add_dep("@third_party//abseil-cpp:abseil-cpp_headers", cxx::inherit);
     x.add_dep("@third_party//protobuf:protobuf_headers", cxx::inherit);
@@ -60,7 +69,6 @@ cxx_sources("grpc_build_settings", x) {
 cxx_sources("grpc_common_sources", x) {
     x.srcs = add_prefix(repo_dir + "/", GRPC_COMMON_SRCS);
     x.add_dep(":grpc_build_settings", cxx::inherit);
-    x.add_dep(":libgrpc_upb_protos", cxx::inherit);
     x.add_dep(":libgrpc_third_party_upb", cxx::inherit);
     x.add_dep(":libgrpc_third_party_utf8_range", cxx::inherit);
     x.add_dep(":libgrpc_third_party_libaddress_sorting", cxx::inherit);
@@ -73,7 +81,6 @@ cxx_sources("grpc_common_shared_sources", x) {
     };
     x.srcs = add_prefix(repo_dir + "/", GRPC_COMMON_SRCS);
     x.add_dep(":grpc_build_settings", cxx::inherit);
-    x.add_dep(":libgrpc_upb_protos", cxx::inherit);
     x.add_dep(":libgrpc_third_party_upb", cxx::inherit);
     x.add_dep(":libgrpc_third_party_utf8_range", cxx::inherit);
     x.add_dep(":libgrpc_third_party_libaddress_sorting", cxx::inherit);
@@ -168,11 +175,12 @@ cxx_executable("protoc-gen-grpc-python-plugin", x) {
 
 // gRPC C++ reflection
 protobuf("reflection_proto", x) {
-    x.include_dirs = {repo_dir};
+    const std::string proto_root = repo_dir + "/third_party/grpc-proto";
+    x.include_dirs = {proto_root};
     x.lang = x.Cxx;
-    x.srcs = add_prefix(repo_dir + "/", {
-        "src/proto/grpc/reflection/v1/reflection.proto",
-        "src/proto/grpc/reflection/v1alpha/reflection.proto"
+    x.srcs = add_prefix(proto_root + "/", {
+        "grpc/reflection/v1/reflection.proto",
+        "grpc/reflection/v1alpha/reflection.proto"
     });
     x.grpc_plugin_label = ":protoc-gen-grpc-cpp-plugin";
 }

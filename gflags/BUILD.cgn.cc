@@ -2,12 +2,17 @@
 
 git("gflags.git", x) {
     x.repo = "https://github.com/gflags/gflags.git";
-    x.commit_id = "a738fdf9338412f83ab3f26f31ac11ed3f3ec4bd";
+    x.commit_id = "8f30ebfb2b206a8bd3a97ffe3b59009a952343e6";
 }
 
 cmake("gflags", x) {
-    x.sources_dir = "src";
-    x.outputs = {"lib/libgflags.a", "bin/gflags_completions.sh"};
+    x.sources_dir = "repo";
+    x.vars["REGISTER_INSTALL_PREFIX"] = "OFF";
+    x.outputs = {
+        x.cfg["optimization"] == "debug"
+            ? "lib/libgflags_debug.a" : "lib/libgflags.a",
+        "bin/gflags_completions.sh",
+    };
 }
 
 // cxx_static("gflags", x) {

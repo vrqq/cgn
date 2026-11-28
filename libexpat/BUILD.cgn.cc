@@ -2,11 +2,11 @@
 
 static const std::string EXPAT_ROOT = "repo/expat";
 
-// 2.7.5
+// Expat 2.11.0
 git("libexpat.git", x) {
     x.repo = "https://github.com/libexpat/libexpat.git";
     x.dest_dir = "repo";
-    x.commit_id = "f31adfd584b7f6c50bbf4d22eb928538ffc9145a";
+    x.commit_id = "bbdb35e85b68284cb20ad8876c56e9b80175babb";
 }
 
 cxx_static("expat_static", x) {

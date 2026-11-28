@@ -2,11 +2,11 @@
 
 static std::string ZSTD_ROOT = "repo";
 
-// Zstandard v1.5.6 - Chrome Edition
+// Zstandard 1.6.0
 git("zstd.git", x) {
     x.repo = "https://github.com/facebook/zstd.git";
     x.dest_dir = ZSTD_ROOT;
-    x.commit_id = "794ea1b0afca0f020f4e57b6732332231fb23c70";
+    x.commit_id = "916e8e70b33317d469a41ee837e47317807815c8";
 }
 
 cxx_static("zstd_static", x) {

@@ -2,7 +2,7 @@
 
 git("perl.git", x) {
     x.repo = "https://github.com/Perl/perl5.git";
-    x.commit_id = "bc4cd0b708bd15e68ef7f85105f7edb5be1f0f58"; //5.41.12
+    x.commit_id = "e634cc838fb1785dfafb5d13b52807ea16b5c52c"; // 5.44.0
     x.dest_dir = "repo";
 }
 

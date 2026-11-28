@@ -2,7 +2,7 @@
 
 git("uWebSockets.git", x) {
     x.repo = "https://github.com/uNetworking/uWebSockets.git";
-    x.commit_id = "10f73df63cd484a97c0f289a5acd96537f4e3937"; // v20.62.0
+    x.commit_id = "045bbc11ef4f3ec933c112579d3e8922302a798b"; // v20.81.0
     x.dest_dir = "repo";
 }
 
@@ -11,7 +11,7 @@ git("uWebSockets.git", x) {
 // }
 
 cxx_prebuilt("uWebSockets", x) {
-    x.pub.include_dirs = {"repo_include"};
+    x.pub.include_dirs = {"repo/src"};
     x.pub.defines = {
         "WITH_LIBUV=1",
         "WITH_OPENSSL=1",
@@ -26,6 +26,4 @@ cxx_prebuilt("uWebSockets", x) {
     x.add_dep("@third_party//uSockets");
     x.add_dep("@third_party//openssl");
     x.add_dep("@third_party//zlib");
-    x.add_dep(":copy_include");
 } //cxx_prebuilt("uWebSockets")
-

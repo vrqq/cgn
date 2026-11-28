@@ -1,10 +1,10 @@
 #include <cgn>
 
-// Version 1.15.1
+// spdlog 1.17.0
 git("spdlog.git", x) {
     x.repo = "https://github.com/gabime/spdlog.git";
     x.dest_dir = "repo";
-    x.commit_id = "f355b3d58f7067eee1706ff3c801c2361011f3d5";
+    x.commit_id = "79524ddd08a4ec981b7fea76afd08ee05f83755d";
 }
 
 cxx_static("spdlog", x) {

@@ -2,7 +2,7 @@
 
 git("cpp-httplib.git", x) {
     x.repo = "https://github.com/yhirose/cpp-httplib.git";
-    x.commit_id = "5c00bbf36ba8ff47b4fb97712fc38cb2884e5b98";
+    x.commit_id = "7800c3dc5b33285cbb18baa5998de4ff7ef63515";
     x.dest_dir = "repo";
 }
 

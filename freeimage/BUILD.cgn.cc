@@ -1,9 +1,9 @@
 #include <cgn>
 
-// 2026.10.31 FreeImage 3.19.29
+// FreeImage 3.19.33
 git("freeimage.git", x) {
     x.repo = "https://github.com/danoli3/FreeImage.git";
-    x.commit_id = "b9475264c1e4a61a8eadfad70515864e5f39da16";
+    x.commit_id = "716d94e2d7b04830c66c656926b2885c35309f75";
     x.dest_dir = "repo";
 }
 
@@ -28,7 +28,7 @@ cmake("freeimage.cmake", x) {
         x.outputs = {
             "lib/libFreeImage.so",
             "lib/libFreeImage.so.3",
-            "lib/libFreeImage.so.3.19.29",
+            "lib/libFreeImage.so.3.19.33",
         };
     }
 }
@@ -365,7 +365,14 @@ cxx_static("freeimage_static", x) {
 
 cxx_shared("freeimage_shared", x) {
     freeimage_library(x, false);
-    x.ldflags += {"-Wl,--no-undefined"};
+    // Clang intentionally leaves sanitizer runtime references in DSOs for
+    // the final executable to provide. --no-undefined rejects that valid
+    // sanitizer linkage model.
+    if (x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
+        x.cfg["cxx_tsan"] == "" && x.cfg["cxx_msan"] == "" &&
+        x.cfg["cxx_lsan"] == "") {
+        x.ldflags += {"-Wl,--no-undefined"};
+    }
     x.perferred_binary_name =
         (x.cfg["os"] == "win" ? "FreeImage.dll" : "libFreeImage.so");
 }

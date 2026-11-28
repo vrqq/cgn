@@ -2,7 +2,7 @@
 
 git("googletest.git", x) {
     x.repo = "https://github.com/google/googletest.git";
-    x.commit_id = "2954cb8d879886403d55343f941ae7d0216e0f6b";
+    x.commit_id = "063de7e9578f82b369302001269680b4b1553359";
     x.dest_dir = "repo";
 }
 

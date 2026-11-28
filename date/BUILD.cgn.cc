@@ -1,9 +1,9 @@
 #include <cgn>
 
-// master Commits on Jan 11, 2026
+// date 3.0.5
 git("date.git", x) {
     x.repo = "https://github.com/HowardHinnant/date.git";
-    x.commit_id = "45d45413ab89eb23b980aceab4c843fcc0cb9d4a";
+    x.commit_id = "179a6b921ccd6179b5b04dce812a89f71a51b4df";
     x.dest_dir = "repo";
 }
 

@@ -2,7 +2,7 @@
 
 git("sqlite3.git", x) {
     x.repo = "https://github.com/sqlite/sqlite.git";
-    x.commit_id = "b74eb00e2cb05d9749859e6fbe77d229ad1dc1e1";
+    x.commit_id = "57520227c95396ce39ba6ecaac8d475b78dd3964";
 }
 
 // cxx_static("sqlite3", x) {

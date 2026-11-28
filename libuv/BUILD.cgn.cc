@@ -2,7 +2,7 @@
 
 git("libuv.git", x) {
     x.repo = "https://github.com/libuv/libuv.git";
-    x.commit_id = "e9f29cb984231524e3931aa0ae2c5dae1a32884e";
+    x.commit_id = "840404ce8ba7cc0204be52389a6cfff9f2c90fb6";
     x.dest_dir = "repo";
 }
 

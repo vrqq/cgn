@@ -4,6 +4,7 @@
 //   ${out_prefix}/${LANG}_bin/*.pb.o
 #define PROTOC_CGN_IMPL
 #include <fstream>
+#include <functional>
 #include "@cgn.d/library/cxx/cxx.cgn.h"
 #include "proto.cgn.h"
 
@@ -94,6 +95,16 @@ void ProtobufInterpreter::interpret(context_type &x)
     // generate ${lang_out}/.pb.cc, ${lang_out}/_pb2.py, ... phony placeholder for specific language
     cgn::CGNTargetOpt lang_opt = *x.opt;
     lang_opt.cfg = cgn::Configuration{}; // empty_configuration
+    // Include the generated paths in the placeholder target identity. Otherwise
+    // changing a proto include root can reuse a cached config-independent target
+    // that still declares the old generated paths.
+    std::size_t placeholder_hash = 0;
+    for (const auto &stem : pb_stems) {
+        placeholder_hash ^= std::hash<std::string>{}(stem) +
+                            0x9e3779b9 + (placeholder_hash << 6) +
+                            (placeholder_hash >> 2);
+    }
+    lang_opt.name += "_generated_" + std::to_string(placeholder_hash);
     auto pb_placeholder_target = api.create_target(&lang_opt, [&pb_stems](cgnv1::CGNTargetOpt *opt) {
         cgn::CGNTargetMaker *mid_mk = opt->confirm();
         if (mid_mk == nullptr || mid_mk->ninja == nullptr)
@@ -137,6 +148,8 @@ void ProtobufInterpreter::interpret(context_type &x)
             field->rule = (mk->trimmed_cfg["host_os"] == "win")? "win_run_and_stamp":"unix_run_and_stamp";
             field->inputs = {mk->ninja->escape_path(protoc.outputs[0])};
             field->implicit_inputs = mk->ninja->escape_path(proto_files);
+            if (!grpc_plugin_exe.empty())
+                field->implicit_inputs += {mk->ninja->escape_path(grpc_plugin_exe)};
             field->variables["args"] = "@" + proto_argfile;
             field->variables["desc"] = "PROTOC " + mk->label;
             field->outputs = {mk->ninja->escape_path(protoc_gen_stampfile)};
@@ -146,7 +159,7 @@ void ProtobufInterpreter::interpret(context_type &x)
 
         // ANONYMOUS_TARGET[cxx_sources] .pb.cc / .pb.h -> .obj
         cgn::CGNTargetOpt opt_cxx = *x.opt;
-        opt_cxx.name = "cxx_obj";
+        opt_cxx.name = "cxx_obj_" + std::to_string(placeholder_hash);
         opt_cxx.out_parent_prefix = mk->out_prefix;
         opt_cxx.out_parent_prefix_unixsep = mk->out_prefix_unixsep;
         auto obj_target = api.create_target(&opt_cxx, 

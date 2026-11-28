@@ -1,17 +1,18 @@
 #include "cgn"
 
-// oneTBB 2022.2.0 (Jun 30, 2025)
+// oneTBB 2023.2.0
 git("tbb.git", x) {
     x.repo = "https://github.com/uxlfoundation/oneTBB.git";
-    x.commit_id = "06ce6212da6710f4bb2d20a1904b018aa44069bf";
+    x.commit_id = "41158a44ab3fb7ac5df7f99ef82626c87607447f";
     x.dest_dir = "repo";
 }
 
-static std::string _tbb_def_file(const cgn::Configuration cfg) {
-    if (cfg["cxx_toolchain"] == "llvm" && cfg["os"] == "linux")
-        return "expose_for_lld.def";
-    
-    auto _rv = [](std::string mid){ return "repo/src/tbb/def/" + mid + "-tbb.def"; };
+static std::string _tbb_def_file(const cgn::Configuration cfg,
+                                 const std::string &component) {
+    auto _rv = [&component](std::string mid) {
+        return "repo/src/" + component + "/def/" + mid + "-" +
+               component + ".def";
+    };
     // repo/cmake/compiler/Clang.cmake
     // script for for llvm linker (lld) is not same as GNU ld
     if (cfg["cxx_toolchain"] == "llvm" && cfg["os"] == "mac")
@@ -69,9 +70,13 @@ cxx_shared("tbb", x) {
         "repo/src/tbb/version.cpp",
     };
     if (x.cfg["os"] == "linux")
-        x.ldflags += {"-Wl,--version-script=@third_party/oneapi/" + _tbb_def_file(x.cfg)};
+        x.ldflags += {"-Wl,--version-script=@third_party/oneapi/" +
+                      _tbb_def_file(x.cfg, "tbb")};
     else
-        x.srcs += {_tbb_def_file(x.cfg)};
+        x.srcs += {_tbb_def_file(x.cfg, "tbb")};
+
+    if (x.cfg["cxx_toolchain"] == "llvm" && x.cfg["os"] == "linux")
+        x.ldflags += {"-Wl,--undefined-version"};
 
     if (x.cfg["cxx_toolchain"] == "gcc" || x.cfg["cxx_toolchain"] == "llvm") {
         if (x.cfg["cpu"] == "x86" || x.cfg["cpu"] == "x86_64")
@@ -118,8 +123,11 @@ cxx_shared("tbbmalloc", x) {
               "repo/src/tbbmalloc/large_objects.cpp",
               "repo/src/tbbmalloc/tbbmalloc.cpp"};
     if (x.cfg["os"] == "linux")
-        x.ldflags += {"-Wl,--version-script=@third_party/oneapi/" + _tbb_def_file(x.cfg)};
+        x.ldflags += {"-Wl,--version-script=@third_party/oneapi/" +
+                      _tbb_def_file(x.cfg, "tbbmalloc")};
     else
-        x.srcs += {_tbb_def_file(x.cfg)};
+        x.srcs += {_tbb_def_file(x.cfg, "tbbmalloc")};
+    if (x.cfg["cxx_toolchain"] == "llvm" && x.cfg["os"] == "linux")
+        x.ldflags += {"-Wl,--undefined-version"};
     x.defines = {"__TBBMALLOC_BUILD"};
 }

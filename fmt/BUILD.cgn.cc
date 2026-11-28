@@ -1,10 +1,10 @@
 #include <cgn>
 
-// 11.1.3
+// fmt 12.2.1
 git("fmt.git", x) {
     x.repo = "https://github.com/fmtlib/fmt.git";
     x.dest_dir = "repo";
-    x.commit_id = "9cf9f38eded63e5e0fb95cd536ba51be601d7fa2";
+    x.commit_id = "208219daff58f2a7438f6931cc2ddc358acf33ef";
 }
 
 // cxx_prebuilt("header", x) {

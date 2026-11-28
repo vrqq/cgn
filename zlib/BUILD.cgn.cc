@@ -2,7 +2,7 @@
 
 git("zlib.git", x) {
     x.repo = "https://github.com/madler/zlib.git";
-    x.commit_id = "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf";
+    x.commit_id = "99623ef7097352da7993ba614161fd6a311e046e";
 }
 
 cxx_static("z", x) {

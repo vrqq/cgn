@@ -2,10 +2,10 @@
 #include <initializer_list>
 #include <vector>
 
-// V8_0_1 b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+// OCCT 8.0.2
 git("opencascade.git", x) {
     x.repo = "https://github.com/Open-Cascade-SAS/OCCT.git";
-    x.commit_id = "b8f597c677811d1f9f4d8a97f5ae2825c0353a42";
+    x.commit_id = "83f9abe9477af36e4ca218e1468068aed052779f";
     x.dest_dir = "repo";
 }
 
@@ -76,7 +76,7 @@ cmake("opencascade.cmake", x) {
             const std::string base = libdir + "lib" + library + ".so";
             x.outputs.push_back(base);
             x.outputs.push_back(base + ".8.0");
-            x.outputs.push_back(base + ".8.0.1");
+            x.outputs.push_back(base + ".8.0.2");
         }
     }
 }
@@ -129,7 +129,12 @@ static void occt_shared_library(
     // normal ELF visibility.  Override CGN's hidden/whole-program defaults so
     // toolkit APIs remain available to the other shared libraries.
     x.cflags += {"-fvisibility=default", "-fno-whole-program"};
-    x.ldflags += {"-ldl", "-Wl,--no-undefined", "-Wl,--no-as-needed"};
+    x.ldflags += {"-ldl", "-Wl,--no-as-needed"};
+    if (x.cfg["cxx_asan"] == "" && x.cfg["cxx_ubsan"] == "" &&
+        x.cfg["cxx_tsan"] == "" && x.cfg["cxx_msan"] == "" &&
+        x.cfg["cxx_lsan"] == "") {
+        x.ldflags += {"-Wl,--no-undefined"};
+    }
     x.perferred_binary_name = "lib" + x.name + ".so";
 
     // A toolkit directory contains its production packages plus an optional

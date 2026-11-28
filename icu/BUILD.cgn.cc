@@ -1,16 +1,17 @@
 #include <cgn>
 
-// ICU 78.2 release, Jan 7 2026
+// ICU 79.1
 git("icu.git", x) {
     x.dest_dir = "repo";
     x.repo = "https://github.com/unicode-org/icu.git";
-    x.commit_id = "f1b3db8ecd39d5b3a6eff4d5641b176c7f914dfb";
+    x.commit_id = "ddc6b66926bfac6036144ca9902992a0d6d50af9";
 }
 
 // Reference .github/workflows/icu4c.yml
 // For linux   : check usage from ./icu4c/sources/runConfigureICU
 // For windows : compile icu4c/source/allinone/allinone.sln
 shell_script("icu4c_build", x) {
+    x.add_dep(":icu.git", x.cfg);
     if (x.cfg["os"] == "linux") {
         api.active_script("@cgn.d//library/cxx/cxx.cgn.cc");
         auto cxxparam = cxx::CxxInterpreter::test_param(x.cfg, "default");
@@ -45,24 +46,29 @@ shell_script("icu4c_build", x) {
             x.cfg["host_shell"]));
 
         std::vector<std::string> OPTS = {"--enable-static", "--enable-renaming"};
-        OPTS += {x.cfg["optimization"] == "release"? "--enable-debug": "--disable-release"};
+        if (x.cfg["optimization"] == "debug")
+            OPTS += {"--enable-debug", "--disable-release"};
+        else
+            OPTS += {"--disable-debug", "--enable-release"};
 
         if (x.cfg["cxx_asan"] != "" || x.cfg["cxx_lsan"] != "")
             OPTS += {"--enable-tracing"};
         
         // comfirm the out_preifx
         // Out of source compile
-        // - build on ${out_prefix}/build
+        // - build on ${out_prefix}/build-79.1 (versioned to prevent stale
+        //   objects from an older ICU release being reused)
         // - install on ${out_prefix}/install
         cgn::CGNTargetMaker *mk = x.opt->confirm();
-        api.mkdir(mk->out_prefix + "build");
+        api.mkdir(mk->out_prefix + "build-79.1");
         api.mkdir(mk->out_prefix + "install");
         OPTS += {"--prefix=" + api.rebase_path(mk->out_prefix + "install", "")};
         
         // call $configure $OPTS $@
-        x.worker.append_pushd(cgn::make_path_base_out("build"), mk);
+        x.worker.append_pushd(cgn::make_path_base_out("build-79.1"), mk);
 
-        std::string configure_bin = api.rebase_path("repo/icu4c/source/configure", mk->out_prefix + "build", mk->src_prefix);
+        std::string configure_bin = api.rebase_path(
+            "repo/icu4c/source/configure", mk->out_prefix + "build-79.1", mk->src_prefix);
         x.worker.append_cmd(std::vector<std::string>{configure_bin} + OPTS);
 
         x.worker.append_escaped_cmd("make -j");
@@ -78,19 +84,19 @@ shell_script("icu4c_build", x) {
         };
         x.script_outputs = {
             cgn::make_path_base_out("./install/lib/libicuuc.a"), 
-            cgn::make_path_base_out("./install/lib/libicuuc.so.78.2"), 
+            cgn::make_path_base_out("./install/lib/libicuuc.so.79.1"),
             cgn::make_path_base_out("./install/lib/libicui18n.a"), 
-            cgn::make_path_base_out("./install/lib/libicui18n.so.78.2"), 
+            cgn::make_path_base_out("./install/lib/libicui18n.so.79.1"),
             cgn::make_path_base_out("./install/lib/libicuio.a"), 
-            cgn::make_path_base_out("./install/lib/libicuio.so.78.2"), 
+            cgn::make_path_base_out("./install/lib/libicuio.so.79.1"),
             cgn::make_path_base_out("./install/lib/libicutu.a"), 
-            cgn::make_path_base_out("./install/lib/libicutu.so.78.2"), 
+            cgn::make_path_base_out("./install/lib/libicutu.so.79.1"),
             cgn::make_path_base_out("./install/lib/libicutest.a"), 
-            cgn::make_path_base_out("./install/lib/libicutest.so.78.2"), 
-            cgn::make_path_base_out("./install/lib/libicudata.so.78.2"), 
+            cgn::make_path_base_out("./install/lib/libicutest.so.79.1"),
+            cgn::make_path_base_out("./install/lib/libicudata.so.79.1"),
             cgn::make_path_base_out("./install/lib/libicudata.a"), 
-            cgn::make_path_base_out("./install/share/icu/78.2/mkinstalldirs"), 
-            cgn::make_path_base_out("./install/share/icu/78.2/install-sh"), 
+            cgn::make_path_base_out("./install/share/icu/79.1/mkinstalldirs"),
+            cgn::make_path_base_out("./install/share/icu/79.1/install-sh"),
             cgn::make_path_base_out("./install/bin/makeconv"), 
             cgn::make_path_base_out("./install/bin/genrb"), 
             cgn::make_path_base_out("./install/bin/derb"), 
@@ -138,11 +144,11 @@ cxx_prebuilt("icu4c_shared", x) {
         cgn::make_path_base_working(instdir + "/include")
     };
     x.files = {
-        cgn::make_path_base_working(instdir + "/lib/libicuuc.so.78.2"),
-        cgn::make_path_base_working(instdir + "/lib/libicui18n.so.78.2"),
-        cgn::make_path_base_working(instdir + "/lib/libicuio.so.78.2"),
-        cgn::make_path_base_working(instdir + "/lib/libicutu.so.78.2"),
-        cgn::make_path_base_working(instdir + "/lib/libicudata.so.78.2"),
+        cgn::make_path_base_working(instdir + "/lib/libicuuc.so.79.1"),
+        cgn::make_path_base_working(instdir + "/lib/libicui18n.so.79.1"),
+        cgn::make_path_base_working(instdir + "/lib/libicuio.so.79.1"),
+        cgn::make_path_base_working(instdir + "/lib/libicutu.so.79.1"),
+        cgn::make_path_base_working(instdir + "/lib/libicudata.so.79.1"),
     };
 }
 

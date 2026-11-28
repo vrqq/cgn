@@ -2,11 +2,11 @@
 
 static std::string repo = "repo";
 
-// LZ4 v1.10.0 - Multicores edition
+// LZ4 1.11.1
 git("lz4.git", x) {
     x.repo = "https://github.com/lz4/lz4";
     x.dest_dir = repo;
-    x.commit_id = "ebb370ca83af193212df4dcbadcc5d87bc0de2f0";
+    x.commit_id = "aa4647fad575d01a874aaaadcdbe8e6a40e072f5";
 }
 
 cxx_static("lz4_static", x) {

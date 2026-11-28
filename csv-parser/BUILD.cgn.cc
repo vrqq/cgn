@@ -1,9 +1,9 @@
 #include <cgn>
 
-// May 26, 2016. Update CSV version to 5.3.0
+// csv-parser 5.8.0
 git("csv-parser.git", x) {
     x.repo = "https://github.com/vincentlaucsb/csv-parser.git";
-    x.commit_id = "32e99be14236b0585f33fb96f37e4fefc363f448";
+    x.commit_id = "488581faf09a6314b7979c6f4a108bacdf85a861";
     x.dest_dir = "repo";
 }
 
