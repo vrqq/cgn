@@ -26,6 +26,7 @@ void XCodeProjectInterpreter::interpret(context_type &x)
     std::string projpath = api.rebase_path(x.project, ".", mk);
     std::string product_dir = api.rebase_path(cgn::make_path_base_out("bin"), "", mk);
     std::string derived_dir = api.rebase_path(cgn::make_path_base_out("derived"), "", mk);
+    std::string stamp_file = api.rebase_path(cgn::make_path_base_out("xcodebuild.stamp"), "", mk);
 
     std::string args = "xcodebuild -project " 
                      + two_escape(projpath, x.cfg["host_shell"]) + " ";
@@ -65,9 +66,11 @@ void XCodeProjectInterpreter::interpret(context_type &x)
     
     std::vector<std::string> njesc_esc_path_out;
     std::vector<std::string> target_outfile;
+    std::string output_checks;
     for (auto &it : x.outputs) {
         std::string path1 = api.locale_path(product_dir + "/" + it);
         target_outfile     += {path1};
+        output_checks += "&& test -e " + two_escape(path1, x.cfg["host_shell"]) + " ";
     }
     mk->outputs = target_outfile;
 
@@ -90,14 +93,18 @@ void XCodeProjectInterpreter::interpret(context_type &x)
     static std::string rule_path = api.get_filepath(rule);
     mk->ninja->append_include(rule_path);
 
-    for (auto &it : target_outfile)
-        njesc_esc_path_out += {mk->ninja->escape_path(it)};
+    std::string njesc_stamp_file = mk->ninja->escape_path(stamp_file);
+    njesc_esc_path_out.clear();
+    for (const auto &path : target_outfile)
+        njesc_esc_path_out += {mk->ninja->escape_path(path)};
 
     auto *build = mk->ninja->append_build();
     build->rule = "quick_run";
-    build->variables["cmd"] = args;
+    build->variables["cmd"] = args + output_checks
+                            + "&& touch " + two_escape(stamp_file, x.cfg["host_shell"]);
     build->variables["desc"] = "XCODEBUILD " + mk->label;
     build->outputs = njesc_esc_path_out;
+    build->implicit_outputs = {njesc_stamp_file};
     build->implicit_inputs = {
         mk->ninja->escape_path(projpath + "/project.pbxproj")
     };
@@ -110,6 +117,7 @@ void XCodeProjectInterpreter::interpret(context_type &x)
     auto *phony = mk->ninja->append_build();
     phony->rule = "phony";
     phony->inputs = build->outputs;
+    phony->implicit_inputs = build->implicit_outputs;
     phony->outputs = {mk->ninja->escape_path(mk->ninja_entry)};
 
 } //XCodeProjectInterpreter::interpret()

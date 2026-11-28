@@ -142,7 +142,9 @@ void CMakeInterpreter::interpret(context_type &x)
         auto fd1 = file.rfind('/');
         fd1 = (fd1 == file.npos? 0: fd1+1);
         std::string filename = file.substr(fd1);
-        std::string ext  = cgn::Tools::get_lowercase_extension(filename);
+        std::string ext = cgn::Tools::lowercase_extension_of_path(filename);
+        if (!ext.empty())
+            ext.erase(0, 1); // LinkAndRunInfo classification expects no dot.
         std::string stem = filename.substr(0, filename.size() - ext.size());
         // if (fd1) { // dir existed
         //     std::string dir = file.substr(0, fd1-1);

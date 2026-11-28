@@ -66,7 +66,11 @@ CGN_LIBRARY_GIT_API void GitFetcher::interpret(context_type &x)
                         + " --dir " + two_escape(dest_dir)
                         + " " + x.repo + " " + x.commit_id;
         field->variables["cmd"] = cmd;
-        field->implicit_inputs = {cgn::NinjaFile::escape_path(git_out.ninja_entry)};
+        // The synthetic target rewrites its ninja entry to the checkout
+        // directory while it is generated. On a cached analysis that rewrite
+        // is not replayed in the returned CGNTarget, so use the stable checkout
+        // path directly.
+        field->implicit_inputs = {cgn::NinjaFile::escape_path(dest_dir)};
         field->outputs = {mk->ninja->escape_path(mk->ninja_entry)};
         field->rule = "quick_run";
     }
@@ -81,6 +85,7 @@ CGN_LIBRARY_GIT_API void GitFetcher::interpret(context_type &x)
                 + " && (git remote add origin " + x.repo + " || " + cmd_true + ")"
                 + " && git fetch --depth=1 --recurse-submodules=on-demand origin " + x.commit_id
                 + " && git reset --hard " + x.commit_id
+                + (x.fetch_submodule ? " && git submodule update --init --recursive" : "")
                 + " && popd"
                 + " && type nul > " + two_escape(mk->ninja_entry)
                 + "\"";
@@ -93,6 +98,7 @@ CGN_LIBRARY_GIT_API void GitFetcher::interpret(context_type &x)
                 + " && (git remote add origin " + x.repo + " || " + cmd_true + ")"
                 + " && git fetch --depth=1 --recurse-submodules=on-demand origin " + x.commit_id
                 + " && git reset --hard " + x.commit_id
+                + (x.fetch_submodule ? " && git submodule update --init --recursive" : "")
                 + " && popd " //cdback 
                 + " && touch " + mk->ninja_entry + " 1> /dev/null 2>&1";
         }
@@ -112,7 +118,7 @@ CGN_LIBRARY_GIT_API void GitFetcher::interpret(context_type &x)
         // write $cmd to build.ninja
         field->variables["cmd"] = cmd;
         field->variables["desc"] = "GIT FETCH " + x.repo;
-        field->implicit_inputs = {cgn::NinjaFile::escape_path(git_out.ninja_entry)};
+        field->implicit_inputs = {cgn::NinjaFile::escape_path(dest_dir)};
         field->outputs = {mk->ninja->escape_path(mk->ninja_entry)};
         field->rule = "quick_run";
     }

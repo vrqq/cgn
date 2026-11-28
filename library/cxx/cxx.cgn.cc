@@ -79,9 +79,12 @@ cgn::CGNTarget CxxContext::add_dep(
     if (r_lnr && role == 'o')
         _pub_infos.merge_entry(r_lnr);
     if (r_lnr && role == 'a') {
+        cgn::LinkAndRunInfo propagated = *r_lnr;
         if (flag & DepType::_archive)
-            _lnr_to_self.object_files += std::move(r_lnr->object_files);
-        _pub_infos.get<cgn::LinkAndRunInfo>(true)->merge_entry(r_lnr);
+            _lnr_to_self.object_files += r_lnr->object_files;
+        if (flag & DepType::_archive)
+            propagated.object_files.clear();
+        _pub_infos.get<cgn::LinkAndRunInfo>(true)->merge_entry(&propagated);
     }
     
     // rhs[LinkAndRunInfo] 
@@ -102,17 +105,19 @@ cgn::CGNTarget CxxContext::add_dep(
             _pub_infos.merge_entry(r_lnr);
 
         // Record for '-no-wholearchive' in the separator along with '_lnr_to_self.static'
-        if (flag & DepType::_no_whole)
+        if (flag & DepType::_no_whole) {
             _self_no_whole_archive.insert(
                 _self_no_whole_archive.end(),
-                std::make_move_iterator(r_lnr->static_files.begin()),
-                std::make_move_iterator(r_lnr->static_files.end()));
-        _lnr_to_self.static_files += std::move(r_lnr->static_files);
-        _lnr_to_self.object_files += std::move(r_lnr->object_files);
-        _lnr_to_self.shared_files += std::move(r_lnr->shared_files);
+                r_lnr->static_files.begin(), r_lnr->static_files.end());
+        }
+        else {
+            _lnr_to_self.static_files += r_lnr->static_files;
+        }
+        _lnr_to_self.object_files += r_lnr->object_files;
+        _lnr_to_self.shared_files += r_lnr->shared_files;
 
         // special for cxx_executable()
-        auto *_pub_lnr = _pub_infos.get<cgn::LinkAndRunInfo>(false);
+        auto *_pub_lnr = _pub_infos.get<cgn::LinkAndRunInfo>(true);
         if (role == 'x') {
             for (auto &entry : r_lnr->runtime_files)
                 if (entry.first.type == cgn::CGNPath::BASE_ON_OUTPUT)
@@ -123,8 +128,7 @@ cgn::CGNTarget CxxContext::add_dep(
         else { //role == 's'
             if (!(flag & DepType::_inherit))
                 _pub_lnr->runtime_files.insert(
-                    std::make_move_iterator(r_lnr->runtime_files.begin()),
-                    std::make_move_iterator(r_lnr->runtime_files.end())
+                    r_lnr->runtime_files.begin(), r_lnr->runtime_files.end()
                 );
         }
     }

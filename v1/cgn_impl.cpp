@@ -7,6 +7,7 @@
 #include <vector>
 #include <cassert>
 #include <array>
+#include <cctype>
 #include "raymii_command.hpp"
 #include "cgn_impl.h"
 #include "cgn_api.h"
@@ -99,6 +100,179 @@ static std::vector<std::string> expand_scripts(std::filesystem::path p)
         throw std::runtime_error{p.string() + " not found."};
     
     return rv;
+}
+
+// A PCH can only be injected before the source file.  Limit the optimization
+// to scripts which include the workspace's umbrella header before any code or
+// preprocessor directive; implementation scripts commonly define an export
+// macro before their own header and must retain that ordering.
+static bool starts_with_cgn_umbrella_include(const std::filesystem::path &p)
+{
+    std::ifstream fin(p, std::ios::binary);
+    if (!fin)
+        return false;
+    std::string content((std::istreambuf_iterator<char>(fin)),
+                        std::istreambuf_iterator<char>());
+
+    std::size_t i = 0;
+    if (content.size() >= 3
+        && static_cast<unsigned char>(content[0]) == 0xef
+        && static_cast<unsigned char>(content[1]) == 0xbb
+        && static_cast<unsigned char>(content[2]) == 0xbf)
+        i = 3;
+
+    for (;;) {
+        while (i < content.size()
+               && std::isspace(static_cast<unsigned char>(content[i])))
+            ++i;
+        if (content.compare(i, 2, "//") == 0) {
+            i = content.find('\n', i + 2);
+            if (i == std::string::npos)
+                return false;
+            continue;
+        }
+        if (content.compare(i, 2, "/*") == 0) {
+            i = content.find("*/", i + 2);
+            if (i == std::string::npos)
+                return false;
+            i += 2;
+            continue;
+        }
+        break;
+    }
+
+    if (i >= content.size() || content[i++] != '#')
+        return false;
+    while (i < content.size()
+           && std::isspace(static_cast<unsigned char>(content[i])))
+        ++i;
+    constexpr std::string_view include_kw = "include";
+    if (content.compare(i, include_kw.size(), include_kw) != 0)
+        return false;
+    i += include_kw.size();
+    if (i < content.size()
+        && (std::isalnum(static_cast<unsigned char>(content[i]))
+            || content[i] == '_'))
+        return false;
+    while (i < content.size()
+           && std::isspace(static_cast<unsigned char>(content[i])))
+        ++i;
+    if (i >= content.size() || (content[i] != '<' && content[i] != '"'))
+        return false;
+    const char close = content[i++] == '<' ? '>' : '"';
+    const std::size_t end = content.find(close, i);
+    return end != std::string::npos && content.substr(i, end - i) == "cgn";
+}
+
+static bool scriptcc_pch_is_fresh(
+    const std::filesystem::path &pch,
+    const std::filesystem::path &dep,
+    const std::filesystem::path &signature_file,
+    const std::string &signature)
+{
+    if (!std::filesystem::is_regular_file(pch)
+        || !std::filesystem::is_regular_file(dep)
+        || !std::filesystem::is_regular_file(signature_file))
+        return false;
+
+    std::ifstream fsig(signature_file);
+    std::string old_signature((std::istreambuf_iterator<char>(fsig)),
+                              std::istreambuf_iterator<char>());
+    if (old_signature != signature)
+        return false;
+
+    std::ifstream fdep(dep);
+    std::string dep_content((std::istreambuf_iterator<char>(fdep)),
+                            std::istreambuf_iterator<char>());
+    std::string errmsg;
+    DepfileParser parser;
+    if (!parser.Parse(&dep_content, &errmsg))
+        return false;
+
+    std::error_code ec;
+    const auto pch_time = std::filesystem::last_write_time(pch, ec);
+    if (ec)
+        return false;
+    for (auto input : parser.ins_) {
+        std::filesystem::path path(input.begin(), input.end());
+        const auto input_time = std::filesystem::last_write_time(path, ec);
+        if (ec || input_time > pch_time)
+            return false;
+    }
+    return true;
+}
+
+// Build the umbrella PCH lazily, so projects which do not use <cgn> pay no
+// setup cost.  Its depfile is checked independently of CGN's graph because the
+// PCH is shared by many script graph nodes.  Clang also copies the underlying
+// PCH inputs into each script depfile, preserving normal stale-file tracking.
+static std::string ensure_scriptcc_pch(
+    const std::string &script_cc,
+    const std::filesystem::path &analysis_path,
+    bool debug_mode,
+    Logger &logger)
+{
+    static std::mutex pch_mutex;
+    std::lock_guard<std::mutex> lock(pch_mutex);
+
+    const std::filesystem::path umbrella = "cgn";
+    if (!std::filesystem::is_regular_file(umbrella))
+        return {};
+
+    const std::filesystem::path pch = analysis_path / "scriptcc_cgn.pch";
+    const std::filesystem::path dep = analysis_path / "scriptcc_cgn.pch.d";
+    const std::filesystem::path sig = analysis_path / "scriptcc_cgn.pch.signature";
+    const std::filesystem::path rsp = analysis_path / "scriptcc_cgn.pch.rsp";
+    const std::filesystem::path pch_tmp = pch.string() + ".tmp";
+    const std::filesystem::path dep_tmp = dep.string() + ".tmp";
+    static std::unordered_map<std::string, std::string> compiler_versions;
+    auto version_it = compiler_versions.find(script_cc);
+    if (version_it == compiler_versions.end()) {
+        auto version = raymii::Command::exec("\"" + script_cc + "\" --version");
+        version_it = compiler_versions.emplace(
+            script_cc,
+            std::to_string(version.exitstatus) + "\n" + version.output).first;
+    }
+    const std::string signature =
+        "cgn-scriptcc-pch-v1\ncompiler=" + script_cc
+        + "\ncompiler-version=" + version_it->second
+        + "\nflags=-std=c++11 -I. -fPIC"
+        + (debug_mode ? " -fsanitize=address\n" : "\n");
+
+    if (scriptcc_pch_is_fresh(pch, dep, sig, signature))
+        return pch.string();
+
+    {
+        std::ofstream frsp(rsp);
+        frsp << "-x c++-header -std=c++11 -I. -fPIC ";
+        if (debug_mode)
+            frsp << "-fsanitize=address ";
+        frsp << "-MMD -MF " << Tools::shell_escape(dep_tmp.string(), HOST_SHELL)
+              << " " << Tools::shell_escape(umbrella.string(), HOST_SHELL)
+              << " -o " << Tools::shell_escape(pch_tmp.string(), HOST_SHELL);
+    }
+
+    logger.println("ScriptCC PCH ", pch.string());
+    auto rv = raymii::Command::exec(
+        "\"" + script_cc + "\" @" + Tools::shell_escape(rsp.string(), HOST_SHELL));
+    if (rv.exitstatus != 0) {
+        logger.verbose_paragraph("ScriptCC PCH disabled: " + rv.output + "\n");
+        return {};
+    }
+
+    std::error_code ec;
+    std::filesystem::remove(pch, ec);
+    ec.clear();
+    std::filesystem::rename(pch_tmp, pch, ec);
+    if (ec)
+        return {};
+    std::filesystem::remove(dep, ec);
+    ec.clear();
+    std::filesystem::rename(dep_tmp, dep, ec);
+    if (ec)
+        return {};
+    std::ofstream(sig) << signature;
+    return pch.string();
 }
 
 // static std::string mangle_var_prefix(const std::string &in) {
@@ -265,6 +439,7 @@ CGNImpl::active_script(const std::string &label, bool parallel_build_mode)
             std::string outname = s.sofile + "-" + pt.stem().string() + ".o" + (is_win?"bj":"");
             std::string depname = s.sofile + "-" + pt.stem().string() + ".d";
             linker_in += Tools::shell_escape(outname, HOST_SHELL) + " ";
+            std::string used_pch;
             std::ofstream frsp(rspname); 
 
             if (is_msvc && is_win) {
@@ -285,9 +460,18 @@ CGNImpl::active_script(const std::string &label, bool parallel_build_mode)
             else if (is_unix) {
                 if (is_clang && scriptcc_debug_mode) //llvm debug (lldb)
                     frsp<<"-g -glldb -fstandalone-debug -fno-limit-debug-info "
-                          "-fsanitize=address -fsanitize=undefined ";
+                          "-fsanitize=address ";
                 if (!is_clang && scriptcc_debug_mode) //gcc debug
                     frsp<<"-g ";
+                if (is_clang && starts_with_cgn_umbrella_include(pt)) {
+                    std::string pch = ensure_scriptcc_pch(
+                        script_cc, analysis_path, scriptcc_debug_mode, logger);
+                    if (!pch.empty()) {
+                        used_pch = pch;
+                        frsp << "-include-pch "
+                              << Tools::shell_escape(pch, HOST_SHELL) << " ";
+                    }
+                }
                 frsp<<"-c " << it << " -MMD -MF " + Tools::shell_escape(depname, HOST_SHELL) +
                         " -fPIC -fdiagnostics-color=always -std=c++11 -I. " + 
                         " -o " + Tools::shell_escape(outname, HOST_SHELL);
@@ -305,6 +489,8 @@ CGNImpl::active_script(const std::string &label, bool parallel_build_mode)
                     throw std::runtime_error{outname + " " + build_rv.output};
                 return {nullptr, outname + " " + build_rv.output};
             }
+            if (!used_pch.empty())
+                dfcoll.insert(used_pch);
             
             // (windows only) parse .obj and find UNDEFINED symbol
             if (is_win)
@@ -327,7 +513,8 @@ CGNImpl::active_script(const std::string &label, bool parallel_build_mode)
                 for (auto ss : dfpar.ins_) {
                     std::filesystem::path p(ss.begin(), ss.end());
                     if (auto e = p.extension(); 
-                        e==".h" || e==".hxx" || e==".hpp" || e==".hh")
+                        e==".h" || e==".hxx" || e==".hpp" || e==".hh"
+                        || p.filename() == "cgn")
                             dfcoll.insert(p.lexically_normal().string());
                 }
             }
